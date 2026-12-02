@@ -47,10 +47,10 @@
 ## 9. Stack and Planned Toolchain
 * **Language & Runtime:** Java 25 (Temurin JDK)
 * **Build & Testing:** Maven, JUnit 5 (TDD Red–Green–Refactor workflow)
-* **Frameworks & Persistence:** TBD (Spring Boot / H2 evaluation in progress under SRR-13)
+* **Frameworks & Persistence:** Spring Boot 4.2 (web, JPA, validation) + H2 in-memory database (decided 2 Dec 2026, SRR-13)
 * **Version Control & Code Review:** Git & GitHub (`osmanmelih1/study-room-reservation`) with mandatory PR peer reviews
 * **Work Management:** Jira (`SRR` Kanban board)
-* **CI/CD & Packaging:** CI pipeline as code (tool TBD), Docker for reproducible test deployment later in the project
+* **CI/CD & Packaging:** GitHub Actions (build and tests on every push and PR, SRR-5), Docker for reproducible test deployment later in the project
 
 ## 10. Three Candidate Requirements
 1. **CR-1 (Availability):** The system shall display available time slots for each registered study room and laboratory for a selected date within configured operating hours.
