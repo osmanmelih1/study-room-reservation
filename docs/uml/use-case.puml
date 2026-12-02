@@ -1,0 +1,26 @@
+@startuml
+!pragma layout smetana
+left to right direction
+
+actor Student
+actor "Library/Lab Administrator" as Admin
+
+rectangle "Study Room Reservation System" {
+  usecase "View availability" as UC1
+  usecase "Make reservation" as UC2
+  usecase "Check conflicts" as UC3
+  usecase "Cancel reservation" as UC4
+  usecase "Manage resources" as UC5
+  usecase "View all reservations" as UC6
+}
+
+Student --> UC1
+Student --> UC2
+Student --> UC4
+
+UC2 ..> UC3 : <<include>>
+
+Admin --> UC4
+Admin --> UC5
+Admin --> UC6
+@enduml
