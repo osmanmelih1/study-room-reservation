@@ -15,4 +15,12 @@ class ReservationServiceTest {
         assertEquals("A101", r.getRoomName());
         assertEquals(1, service.getAll().size());
     }
+        @Test
+    void rejectsOverlappingBookingInSameRoom() {
+        ReservationService service = new ReservationService();
+        service.book("A101", "S1", start, end); // 10-12
+        assertThrows(ReservationConflictException.class,
+            () -> service.book("A101", "S2", start.plusHours(1), end.plusHours(1))); // 11-13
+        assertEquals(1, service.getAll().size());
+    }
 }
