@@ -9,6 +9,9 @@ public class Reservation {
     private final LocalDateTime end;
 
     public Reservation(String roomName, String studentId, LocalDateTime start, LocalDateTime end) {
+        if (!end.isAfter(start)) {
+            throw new IllegalArgumentException("End time must be after start time");
+        }
         this.roomName = roomName;
         this.studentId = studentId;
         this.start = start;
