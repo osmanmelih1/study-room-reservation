@@ -16,4 +16,11 @@ class ReservationTest {
         assertEquals(start, r.getStart());
         assertEquals(end, r.getEnd());
     }
+        @Test
+    void rejectsEndNotAfterStart() {
+        assertThrows(IllegalArgumentException.class,
+            () -> new Reservation("A101", "S123", end, start));
+        assertThrows(IllegalArgumentException.class,
+            () -> new Reservation("A101", "S123", start, start));
+    }
 }
