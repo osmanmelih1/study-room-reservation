@@ -15,4 +15,9 @@ class RoomTest {
         assertThrows(IllegalArgumentException.class, () -> new Room("A101", 0));
         assertThrows(IllegalArgumentException.class, () -> new Room("A101", -2));
     }
+        @Test
+    void rejectsBlankName() {
+        assertThrows(IllegalArgumentException.class, () -> new Room("", 4));
+        assertThrows(IllegalArgumentException.class, () -> new Room(null, 4));
+    }
 }
