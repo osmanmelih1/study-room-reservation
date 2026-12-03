@@ -5,7 +5,10 @@ public class Room {
     private final int capacity;
 
     public Room(String name, int capacity) {
-      if (capacity <= 0) {
+        if (name == null || name.isBlank()) {
+         throw new IllegalArgumentException("Name must not be blank");
+        }
+        if (capacity <= 0) {
          throw new IllegalArgumentException("Capacity must be positive");
         }
         this.name = name;
