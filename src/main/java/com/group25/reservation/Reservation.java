@@ -22,4 +22,9 @@ public class Reservation {
     public String getStudentId() { return studentId; }
     public LocalDateTime getStart() { return start; }
     public LocalDateTime getEnd() { return end; }
+    public boolean overlapsWith(Reservation other) {
+        return roomName.equals(other.roomName)
+            && start.isBefore(other.end)
+            && other.start.isBefore(end);
+    }
 }
