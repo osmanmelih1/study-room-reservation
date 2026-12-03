@@ -5,6 +5,9 @@ public class Room {
     private final int capacity;
 
     public Room(String name, int capacity) {
+      if (capacity <= 0) {
+         throw new IllegalArgumentException("Capacity must be positive");
+        }
         this.name = name;
         this.capacity = capacity;
     }
