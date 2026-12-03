@@ -10,4 +10,9 @@ class RoomTest {
         assertEquals("A101", room.getName());
         assertEquals(4, room.getCapacity());
     }
+        @Test
+    void rejectsZeroOrNegativeCapacity() {
+        assertThrows(IllegalArgumentException.class, () -> new Room("A101", 0));
+        assertThrows(IllegalArgumentException.class, () -> new Room("A101", -2));
+    }
 }
