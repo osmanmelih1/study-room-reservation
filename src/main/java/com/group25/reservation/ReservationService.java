@@ -9,10 +9,14 @@ public class ReservationService {
 
     public Reservation book(String roomName, String studentId, LocalDateTime start, LocalDateTime end) {
         Reservation r = new Reservation(roomName, studentId, start, end);
+        for (Reservation existing : reservations) {
+            if (existing.overlapsWith(r)) {
+                throw new ReservationConflictException("Room " + roomName + " is already booked for this time");
+            }
+        }
         reservations.add(r);
         return r;
     }
-
     public List<Reservation> getAll() {
         return List.copyOf(reservations);
     }
