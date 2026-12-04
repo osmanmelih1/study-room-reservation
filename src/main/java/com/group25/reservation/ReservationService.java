@@ -25,4 +25,11 @@ public class ReservationService {
     public List<Reservation> getAll() {
         return repository.findAll();
     }
+
+    public void cancel(Long id) {
+        if (!repository.existsById(id)) {
+            throw new ReservationNotFoundException("Reservation not found with id: " + id);
+        }
+        repository.deleteById(id);
+    }
 }
