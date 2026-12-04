@@ -27,6 +27,9 @@ public class ReservationService {
     }
 
     public void cancel(Long id) {
+        if (!repository.existsById(id)) {
+            throw new ReservationNotFoundException("Reservation not found with id: " + id);
+        }
         repository.deleteById(id);
     }
 }
