@@ -38,4 +38,10 @@ class ReservationServiceTest {
         service.cancel(r.getId());
         assertTrue(service.getAll().isEmpty());
     }
+
+    @Test
+    void throwsWhenCancellingNonExistentReservation() {
+        ReservationService service = new ReservationService(repository);
+        assertThrows(ReservationNotFoundException.class, () -> service.cancel(999L));
+    }
 }
