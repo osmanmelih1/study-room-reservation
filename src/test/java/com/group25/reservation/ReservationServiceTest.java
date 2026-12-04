@@ -44,4 +44,15 @@ class ReservationServiceTest {
         ReservationService service = new ReservationService(repository);
         assertThrows(ReservationNotFoundException.class, () -> service.cancel(999L));
     }
+
+    @Test
+    void allowsRebookingSameSlotAfterCancellation() {
+        ReservationService service = new ReservationService(repository);
+        Reservation first = service.book("A101", "S1", start, end);
+        service.cancel(first.getId());
+
+        Reservation rebooked = service.book("A101", "S2", start, end);
+        assertEquals("S2", rebooked.getStudentId());
+        assertEquals(1, service.getAll().size());
+    }
 }
