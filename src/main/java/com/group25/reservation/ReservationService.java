@@ -25,4 +25,8 @@ public class ReservationService {
     public List<Reservation> getAll() {
         return repository.findAll();
     }
+
+    public void cancel(Long id) {
+        // not implemented yet
+    }
 }
