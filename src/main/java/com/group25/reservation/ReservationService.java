@@ -27,6 +27,6 @@ public class ReservationService {
     }
 
     public void cancel(Long id) {
-        // not implemented yet
+        repository.deleteById(id);
     }
 }
