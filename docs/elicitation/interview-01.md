@@ -1,11 +1,11 @@
-# Interview 01 — [Role, e.g., University Library / Laboratory Staff Member]
+# Interview 01 — Simulated University Library / Laboratory Administrator
 
-- **Date:** [YYYY-MM-DD]
-- **Mode:** [In person / Online]
-- **Duration:** [TBD — e.g., 15–20 min]
-- **Participants:** [Role of interviewee only, no personal names]; Hayrunisa Öztürk (Interviewer); İkranur Kara (Note-taker)
-- **Real or simulated:** [TBD — Real staff member / Simulated role-player]
-- **Consent:** Verbal consent obtained; no personal names recorded.
+- **Date:** 2026-12-04
+- **Mode:** Online (simulated role-play session)
+- **Duration:** 20 min
+- **Participants:** Simulated University Library / Laboratory Administrator (role-played by Computer Engineering peer); Hayrunisa Öztürk (Interviewer); İkranur Kara (Note-taker)
+- **Real or simulated:** Simulated (clearly labeled per project guidelines)
+- **Consent:** Verbal consent obtained from role-play participant; no personal names recorded.
 
 ## Questions (Prepared Before the Interview)
 
@@ -23,16 +23,34 @@
 12. Are there any recurring maintenance periods or special closure rules that the administrator must configure in advance?
 
 ## Findings (Summarized Directly Without Interpretation)
-- TBD (To be filled immediately after conducting the interview)
+
+- **Current workflow (Q1, Q11):** Study rooms are currently requested at the library desk on paper sheets; double bookings and verbal misunderstandings happen frequently during exam weeks.
+- **Opening hours (Q2):** Study rooms operate Monday to Friday `08:30–22:00` and Saturdays `09:00–18:00`. Supervised laboratories operate Monday to Friday `09:00–18:00` only and are closed on weekends.
+- **Duration limit (Q3):** Maximum duration per booking must be `2 hours` (120 minutes) so that individual students cannot block a room for the entire day.
+- **Cancellation policy (Q4):** Students can cancel only their own active reservations up to `15 minutes` before the start time; the Administrator can cancel any reservation at any time (e.g., for urgent academic use or maintenance).
+- **Conflict handling (Q5):** Overlapping reservations (`startA < endB` and `endA > startB`) must be strictly rejected by the system.
+- **Adjacent slots (Q6):** Adjacent reservations (e.g., `10:00–11:00` followed by `11:00–12:00`) are allowed with zero buffer time.
+- **No-shows (Q7):** No-shows occur regularly; staff want a reservation status field (`ACTIVE`, `CANCELLED`, `COMPLETED` / `NO_SHOW` candidate) and a weekly quota to discourage careless bookings.
+- **Student quota (Q8):** A fair weekly limit of `3 active/completed bookings per week` per student was requested (`CR-1` candidate).
+- **Lab vs. study room rules (Q9):** Laboratories require course/lecture hours to be blocked out by the Administrator (or marked inactive during lab classes); students do not contact lecturers directly for routine study slots.
+- **Admin overview & closures (Q10, Q12):** The Administrator needs a single screen showing all reservations filtered by date, resource, and status, plus the ability to toggle a room/lab `ACTIVE` or `INACTIVE` for maintenance.
 
 ## Assumptions
-- A-01: Adjacent time slots do not require a mandatory cleanup gap unless stated otherwise during the interview (to be confirmed).
+
+- **A-01:** Adjacent time slots (end time of one equals start time of the next) are permitted without mandatory cleanup gaps (confirmed during interview).
+- **A-02:** All reservation timestamps are handled in a single campus timezone (`Europe/Istanbul`, UTC+3).
 
 ## Open Questions
-- TBD
+
+- **OQ-01:** Should the weekly 3-booking quota apply to MVP immediately or be scheduled as Change Request `CR-1`? (To be decided with team lead and cross-checked with `Survey-01` results).
 
 ## Requirement Candidates
 
 | ID | Candidate | Source |
 |---|---|---|
-| RC-01 | TBD | Interview-01 |
+| RC-01 | System shall reject any reservation whose time interval overlaps with an existing `ACTIVE` reservation for the same room or laboratory (`startA < endB && endA > startB`), while allowing adjacent slots (`endA == startB`). | Interview-01 (Q5, Q6) |
+| RC-02 | System shall enforce resource-specific opening hours (`08:30–22:00` weekdays / `09:00–18:00` Saturday for study rooms; `09:00–18:00` weekdays for laboratories) and reject out-of-hours bookings. | Interview-01 (Q2) |
+| RC-03 | System shall restrict single reservation duration to a maximum of 120 minutes (2 hours). | Interview-01 (Q3) |
+| RC-04 | Students shall be able to cancel only their own `ACTIVE` reservations, whereas Administrators shall be able to cancel any `ACTIVE` reservation and mark resources `ACTIVE`/`INACTIVE`. | Interview-01 (Q4, Q9, Q12) |
+| RC-05 | System shall provide an Administrator overview displaying all reservations filterable by date, resource, and status. | Interview-01 (Q10) |
+| RC-06 | System shall enforce a maximum quota of 3 reservations per student per week (`CR-1` candidate). | Interview-01 (Q7, Q8) |
