@@ -15,12 +15,53 @@ class ReservationServiceTest {
         assertEquals("A101", r.getRoomName());
         assertEquals(1, service.getAll().size());
     }
-        @Test
+
+    @Test
     void rejectsOverlappingBookingInSameRoom() {
         ReservationService service = new ReservationService();
         service.book("A101", "S1", start, end); // 10-12
         assertThrows(ReservationConflictException.class,
             () -> service.book("A101", "S2", start.plusHours(1), end.plusHours(1))); // 11-13
+        assertEquals(1, service.getAll().size());
+    }
+
+    @Test
+    void rejectsBookingBeforeOpeningHours() {
+        ReservationService service = new ReservationService();
+        LocalDateTime earlyStart = LocalDateTime.of(2026, 12, 10, 7, 30); // Thursday 07:30
+        LocalDateTime earlyEnd = LocalDateTime.of(2026, 12, 10, 9, 0);
+        assertThrows(IllegalArgumentException.class,
+            () -> service.book("A101", "S1", earlyStart, earlyEnd));
+        assertEquals(0, service.getAll().size());
+    }
+
+    @Test
+    void rejectsBookingAfterClosingHours() {
+        ReservationService service = new ReservationService();
+        LocalDateTime lateStart = LocalDateTime.of(2026, 12, 10, 21, 0); // Thursday 21:00 - 23:00
+        LocalDateTime lateEnd = LocalDateTime.of(2026, 12, 10, 23, 0);
+        assertThrows(IllegalArgumentException.class,
+            () -> service.book("A101", "S1", lateStart, lateEnd));
+        assertEquals(0, service.getAll().size());
+    }
+
+    @Test
+    void rejectsBookingOnSundayWhenClosed() {
+        ReservationService service = new ReservationService();
+        LocalDateTime sundayStart = LocalDateTime.of(2026, 12, 13, 10, 0); // Sunday 10:00 - 11:00
+        LocalDateTime sundayEnd = LocalDateTime.of(2026, 12, 13, 11, 0);
+        assertThrows(IllegalArgumentException.class,
+            () -> service.book("A101", "S1", sundayStart, sundayEnd));
+        assertEquals(0, service.getAll().size());
+    }
+
+    @Test
+    void acceptsBookingOnSaturdayWithinOperatingHours() {
+        ReservationService service = new ReservationService();
+        LocalDateTime satStart = LocalDateTime.of(2026, 12, 12, 9, 0); // Saturday 09:00 - 18:00
+        LocalDateTime satEnd = LocalDateTime.of(2026, 12, 12, 18, 0);
+        Reservation r = service.book("A101", "S1", satStart, satEnd);
+        assertEquals("A101", r.getRoomName());
         assertEquals(1, service.getAll().size());
     }
 }
