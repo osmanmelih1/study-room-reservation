@@ -1,6 +1,8 @@
 package com.group25.reservation;
 
+import java.util.List;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -20,5 +22,10 @@ public class ReservationController {
     @ResponseStatus(HttpStatus.CREATED)
     public Reservation create(@RequestBody ReservationRequest request) {
         return service.book(request.roomName(), request.studentId(), request.start(), request.end());
+    }
+
+    @GetMapping
+    public List<Reservation> list() {
+        return service.getAll();
     }
 }
