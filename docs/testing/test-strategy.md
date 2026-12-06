@@ -1,52 +1,50 @@
-﻿# Test Strategy
+# Test Strategy — Study Room and Laboratory Reservation System (SRR)
 
-- **Project:** Study Room and Laboratory Reservation (Group 25)
-- **Owner:** Sema Nur Yağcı (Test Lead)
-- **Jira:** SRR-10
-- **Status:** Draft v0.1
+## 1. Purpose and Scope
+This document defines the Test-Driven Development (TDD) workflow, test levels, coverage expectations, fault injection practices, CI checks, and change-handling rules for the Study Room and Laboratory Reservation System (`SRR`, Group 25).
 
-## 1. Scope
-Core business rules in the domain package (opening hours, interval overlap, adjacent intervals, reservation duration, cancellation authority, quotas, and concurrency handling) are developed strictly using Test-Driven Development (TDD) as plain Java classes independent of the Spring web context.
+### Core Coverage Scope
+All current source classes reside under `com.group25.reservation` (there is no separate `domain` package yet).
+* **Included in core scope:** `Room`, `Reservation`, `ReservationService`, and the reservation domain exceptions (such as `ReservationConflictException` and any additional domain exception classes).
+* **Excluded from core scope:** `App` (`App.java`, application bootstrap/entry point) and `ReservationRepository` (Spring Data repository interface).
+* **Coverage target:** Aim for at least 80% line coverage across the core classes listed above. Note: **JaCoCo plugin to be added (follow-up card)**; until configured in `pom.xml`, coverage is tracked via test assertions and follow-up tooling.
 
-## 2. TDD Process and Evidence Format
-Every core business rule follows the **Red -> Green -> Refactor** cycle:
-1. **Red:** Write a failing unit test first against minimal stub behavior and capture the assertion failure output before implementing the logic.
-2. **Green:** Write the simplest code required to pass the failing test and save the passing output.
-3. **Refactor:** Clean up code and test structure while keeping all tests green (or document why no refactoring was needed).
+## 2. TDD Workflow and Evidence Rules
+Every feature or bug fix developed under TDD follows the standard Red–Green–Refactor cycle:
+1. **Red:** Write a failing automated test covering the intended behavior before changing production code, and commit it.
+2. **Green:** Implement the minimal production code required to make the test pass, and commit it.
+3. **Refactor:** Clean up duplicated or unclear logic while keeping all tests passing.
 
-- **Git tags:** `tdd/SRR-N-red`, `tdd/SRR-N-green`, `tdd/SRR-N-refactor`
-- **Quota:** At least 5 documented TDD cycles across the project, with at least 1 cycle completed by each team member.
-- **Evidence record (`docs/testing/tdd-evidence/SRR-N.md`):** Must include Work Item / Requirement ID, test class and method description, Red commit SHA + failure output log, Green commit SHA + passing output log, and Refactor commit SHA (or justification). Red commits remain on feature branches and are never merged into `main` while failing.
+### TDD Evidence and Historical Cycles
+* `docs/testing/tdd-evidence/` and `tdd/SRR-N-*` Git tags do not exist yet in the repository.
+* Existing completed/active cycles (`SRR-14`, `SRR-15`, `SRR-16`, `SRR-17`, `SRR-19`) already have red and green commits in Git history that can be referenced as evidence.
+* Keep this evidence rule in place; a dedicated follow-up card will be created to backfill `docs/testing/tdd-evidence/` artifacts from the real commits without creating new tags backdated in the past.
 
-## 3. Test Levels
-- **Unit Tests (JUnit 5):** Fast, isolated tests covering domain rules without starting Spring or H2.
-- **Integration Tests (>= 3):** Spring Data JPA persistence on embedded H2 database (`@DataJpaTest` / `@SpringBootTest`) and REST controller endpoints (availability persistence, cancellation endpoint, and competing concurrent requests).
-- **Acceptance Tests (>= 3):** End-to-end API-level scenarios verifying normal reservation flow, conflict rejection, and cancellation/admin rules.
+### Branch and Merge Commit Policy
+* Work on feature branches named `SRR-<number>-<short-name>` and prefix commit messages with `SRR-<number>:`.
+* Direct commits to `main` are not allowed; changes merge into `main` via Pull Request using **Create a merge commit**.
+* Because merges use **Create a merge commit**, red commits from feature branches can appear in `main` history. The tip of `main` must always be green; red commits only appear inside merged feature branches.
 
-## 4. Test Coverage Categories and Mandatory Cases
-Tests must cover valid behavior, invalid inputs, boundary values, authorization checks, and reservation state transitions (`ACTIVE`, `CANCELLED`, `COMPLETED`). Mandatory domain cases:
-- **Adjacent intervals:** e.g., `10:00-11:00` and `11:00-12:00` for the same room must be accepted without conflict.
-- **Invalid duration:** Zero, negative, or durations exceeding the allowed maximum must be rejected (`INVALID_DURATION`).
-- **Cancelled reservations:** Cancelling a reservation transitions its status to `CANCELLED` and frees the time slot for subsequent bookings.
-- **Competing simultaneous requests:** Two concurrent requests targeting the same resource and overlapping interval must result in exactly one `ACTIVE` reservation and one `SLOT_TAKEN` rejection.
+## 3. Test Levels and Mandatory Test Cases
+* **Unit tests (JUnit 5):** Verify isolated rules on `Room`, `Reservation`, and `ReservationService` (including `Reservation.overlapsWith` time-interval overlap logic, conflict rejection via `ReservationConflictException`, and current cancellation behavior).
+* **Integration / persistence tests:** Verify `ReservationService` and `ReservationRepository` interaction with the configured test database/Spring context where applicable.
 
-## 5. Naming Conventions and Test Data
-- **Naming:** Test methods use descriptive behavior names without `test` prefixes, e.g., `allowsAdjacentTimeSlots`, `rejectsOverlappingReservation`, `rejectsDurationExceedingMaximum`.
-- **Synthetic Data Only:** No real student names, IDs, or personal data may appear in tests. Each integration test sets up and cleans up its own state (e.g., via `@Transactional`).
+### Current vs. Planned Behavior
+To keep this strategy aligned with the actual codebase:
+* **Current behavior:** Cancelling a reservation deletes the row, and overlapping/conflicting bookings throw `ReservationConflictException`.
+* **Planned behavior (to be added with follow-up cards):** Reservation lifecycle statuses (`ACTIVE`, `CANCELLED`, `COMPLETED`) and specific error codes (`SLOT_TAKEN`, `INVALID_DURATION`) are marked as **planned** and will be covered by tests as their corresponding cards are implemented.
 
-## 6. Code Coverage Target
-- **Tool:** JaCoCo (`mvn verify`).
-- **Target:** At least **80% line coverage** on the core `domain` package.
-- **Exclusions:** Framework bootstrap classes (e.g., `*Application.java`), DTOs/configuration boilerplate, and generated code. Coverage will be tracked in `docs/testing/coverage.md` without writing assertion-free tests to inflate metrics.
+## 4. Fault Injection and Edge Cases
+Inject faults deliberately during testing to verify failure handling and guardrails:
+* **Overlap fault:** Test boundary, adjacent, enclosing, and overlapping time intervals against `Reservation.overlapsWith(...)` and verify conflicting bookings throw `ReservationConflictException`.
+* **Invalid inputs and repository failures:** Test invalid time ranges/parameters and simulated persistence/repository errors to ensure clean exceptions and no partial state corruption.
 
-## 7. Fault Injection Check
-On an isolated branch (`SRR-N-fault-injection`, never merged to `main`), a deliberate defect will be injected into a core rule (such as inverting a boundary comparison in `TimeSlot.overlaps`), `mvn test` will be executed to verify that automated tests catch the fault, and the change will be reverted with evidence documented in `docs/testing/fault-injection.md`.
+## 5. Local and CI Execution Commands
+* **Local execution (Windows):** Run `.\mvnw.cmd test` from the repository root.
+* **CI execution (GitHub Actions):** Runs `mvn -B verify` using Java 25 (Eclipse Temurin) on `ubuntu-latest`.
 
-## 8. Continuous Integration (CI)
-GitHub Actions runs `mvn test` automatically on every `push` and `pull_request` using Java 25 and embedded H2. Pull requests cannot be merged if CI is red or without a meaningful teammate review; `main` must remain green at all times.
-
-## 9. Handling Requirement Changes
-When a requirement changes (such as CR-1 or CR-2):
-1. Record the original acceptance criterion and original test behavior in the evidence log.
-2. Update or add tests to reflect the new rule (following Red -> Green) while preserving unaffected tests.
-3. Run the full test suite and record regression results showing which tests were intentionally modified and that all remaining tests pass.
+## 6. Handling Requirement and Scope Changes
+When requirements or scope change (such as new reservation rules, status transitions, or error codes):
+1. Update the relevant requirement/design notes and link the corresponding `SRR` card.
+2. Add or adjust failing TDD tests first (**Red**) to reflect the new rule, then update production code (**Green**).
+3. Update this test strategy if test scope, commands, or planned/implemented statuses change, and document any deviations in the PR.
