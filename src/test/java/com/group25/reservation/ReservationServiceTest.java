@@ -3,14 +3,20 @@ package com.group25.reservation;
 import static org.junit.jupiter.api.Assertions.*;
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 
+@DataJpaTest
 class ReservationServiceTest {
+    @Autowired
+    private ReservationRepository repository;
+
     private final LocalDateTime start = LocalDateTime.of(2026, 12, 10, 10, 0);
     private final LocalDateTime end = LocalDateTime.of(2026, 12, 10, 12, 0);
 
     @Test
     void booksReservationWhenRoomIsFree() {
-        ReservationService service = new ReservationService();
+        ReservationService service = new ReservationService(repository);
         Reservation r = service.book("A101", "S1", start, end);
         assertEquals("A101", r.getRoomName());
         assertEquals(1, service.getAll().size());
@@ -18,16 +24,41 @@ class ReservationServiceTest {
 
     @Test
     void rejectsOverlappingBookingInSameRoom() {
-        ReservationService service = new ReservationService();
-        service.book("A101", "S1", start, end); // 10-12
+        ReservationService service = new ReservationService(repository);
+        service.book("A101", "S1", start, end);
         assertThrows(ReservationConflictException.class,
-            () -> service.book("A101", "S2", start.plusHours(1), end.plusHours(1))); // 11-13
+            () -> service.book("A101", "S2", start.plusHours(1), end.plusHours(1)));
+        assertEquals(1, service.getAll().size());
+    }
+
+    @Test
+    void cancelsExistingReservation() {
+        ReservationService service = new ReservationService(repository);
+        Reservation r = service.book("A101", "S1", start, end);
+        service.cancel(r.getId());
+        assertTrue(service.getAll().isEmpty());
+    }
+
+    @Test
+    void throwsWhenCancellingNonExistentReservation() {
+        ReservationService service = new ReservationService(repository);
+        assertThrows(ReservationNotFoundException.class, () -> service.cancel(999L));
+    }
+
+    @Test
+    void allowsRebookingSameSlotAfterCancellation() {
+        ReservationService service = new ReservationService(repository);
+        Reservation first = service.book("A101", "S1", start, end);
+        service.cancel(first.getId());
+
+        Reservation rebooked = service.book("A101", "S2", start, end);
+        assertEquals("S2", rebooked.getStudentId());
         assertEquals(1, service.getAll().size());
     }
 
     @Test
     void rejectsBookingBeforeOpeningHours() {
-        ReservationService service = new ReservationService();
+        ReservationService service = new ReservationService(repository);
         LocalDateTime earlyStart = LocalDateTime.of(2026, 12, 10, 7, 30); // Thursday 07:30
         LocalDateTime earlyEnd = LocalDateTime.of(2026, 12, 10, 9, 0);
         assertThrows(IllegalArgumentException.class,
@@ -37,7 +68,7 @@ class ReservationServiceTest {
 
     @Test
     void rejectsBookingAfterClosingHours() {
-        ReservationService service = new ReservationService();
+        ReservationService service = new ReservationService(repository);
         LocalDateTime lateStart = LocalDateTime.of(2026, 12, 10, 21, 0); // Thursday 21:00 - 23:00
         LocalDateTime lateEnd = LocalDateTime.of(2026, 12, 10, 23, 0);
         assertThrows(IllegalArgumentException.class,
@@ -47,7 +78,7 @@ class ReservationServiceTest {
 
     @Test
     void rejectsBookingOnSundayWhenClosed() {
-        ReservationService service = new ReservationService();
+        ReservationService service = new ReservationService(repository);
         LocalDateTime sundayStart = LocalDateTime.of(2026, 12, 13, 10, 0); // Sunday 10:00 - 11:00
         LocalDateTime sundayEnd = LocalDateTime.of(2026, 12, 13, 11, 0);
         assertThrows(IllegalArgumentException.class,
@@ -57,7 +88,7 @@ class ReservationServiceTest {
 
     @Test
     void acceptsBookingOnSaturdayWithinOperatingHours() {
-        ReservationService service = new ReservationService();
+        ReservationService service = new ReservationService(repository);
         LocalDateTime satStart = LocalDateTime.of(2026, 12, 12, 9, 0); // Saturday 09:00 - 18:00
         LocalDateTime satEnd = LocalDateTime.of(2026, 12, 12, 18, 0);
         Reservation r = service.book("A101", "S1", satStart, satEnd);

@@ -3,28 +3,32 @@ package com.group25.reservation;
 import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.util.ArrayList;
 import java.util.List;
+import org.springframework.stereotype.Service;
 
+@Service
 public class ReservationService {
     private static final LocalTime WEEKDAY_OPEN = LocalTime.of(8, 30);
     private static final LocalTime WEEKDAY_CLOSE = LocalTime.of(22, 0);
     private static final LocalTime SATURDAY_OPEN = LocalTime.of(9, 0);
     private static final LocalTime SATURDAY_CLOSE = LocalTime.of(18, 0);
 
-    private final List<Reservation> reservations = new ArrayList<>();
+    private final ReservationRepository repository;
+
+    public ReservationService(ReservationRepository repository) {
+        this.repository = repository;
+    }
 
     public Reservation book(String roomName, String studentId, LocalDateTime start, LocalDateTime end) {
         validateOpeningHours(start, end);
 
         Reservation r = new Reservation(roomName, studentId, start, end);
-        for (Reservation existing : reservations) {
+        for (Reservation existing : repository.findByRoomName(roomName)) {
             if (existing.overlapsWith(r)) {
                 throw new ReservationConflictException("Room " + roomName + " is already booked for this time");
             }
         }
-        reservations.add(r);
-        return r;
+        return repository.save(r);
     }
 
     private void validateOpeningHours(LocalDateTime start, LocalDateTime end) {
@@ -52,6 +56,13 @@ public class ReservationService {
     }
 
     public List<Reservation> getAll() {
-        return List.copyOf(reservations);
+        return repository.findAll();
+    }
+
+    public void cancel(Long id) {
+        if (!repository.existsById(id)) {
+            throw new ReservationNotFoundException("Reservation not found with id: " + id);
+        }
+        repository.deleteById(id);
     }
 }
