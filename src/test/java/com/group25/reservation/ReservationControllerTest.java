@@ -1,9 +1,11 @@
 package com.group25.reservation;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -19,6 +21,12 @@ class ReservationControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
+    @Autowired
+    private ReservationService service;
+
+    private final LocalDateTime start = LocalDateTime.of(2026, 12, 10, 10, 0);
+    private final LocalDateTime end = LocalDateTime.of(2026, 12, 10, 12, 0);
+
     @Test
     void createsReservationViaPost() throws Exception {
         String json = """
@@ -31,5 +39,14 @@ class ReservationControllerTest {
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.id").exists())
             .andExpect(jsonPath("$.roomName").value("A101"));
+    }
+
+    @Test
+    void listsReservationsViaGet() throws Exception {
+        service.book("A101", "S1", start, end);
+        mockMvc.perform(get("/api/reservations"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].roomName").value("A101"));
     }
 }
