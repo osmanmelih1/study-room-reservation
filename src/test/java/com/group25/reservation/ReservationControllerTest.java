@@ -49,4 +49,17 @@ class ReservationControllerTest {
             .andExpect(jsonPath("$.length()").value(1))
             .andExpect(jsonPath("$[0].roomName").value("A101"));
     }
+    
+    @Test
+    void rejectsOverlappingReservationWith409() throws Exception {
+        service.book("A101", "S1", start, end);
+        String json = """
+            {"roomName":"A101","studentId":"S2",
+             "start":"2026-12-10T11:00:00","end":"2026-12-10T13:00:00"}
+            """;
+        mockMvc.perform(post("/api/reservations")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json))
+            .andExpect(status().isConflict());
+    }
 }
