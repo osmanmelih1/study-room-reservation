@@ -89,9 +89,29 @@ class ReservationServiceTest {
     @Test
     void acceptsBookingOnSaturdayWithinOperatingHours() {
         ReservationService service = new ReservationService(repository);
-        LocalDateTime satStart = LocalDateTime.of(2026, 12, 12, 9, 0); // Saturday 09:00 - 18:00
-        LocalDateTime satEnd = LocalDateTime.of(2026, 12, 12, 18, 0);
+        LocalDateTime satStart = LocalDateTime.of(2026, 12, 12, 9, 0); // Saturday 09:00 - 11:00
+        LocalDateTime satEnd = LocalDateTime.of(2026, 12, 12, 11, 0);
         Reservation r = service.book("A101", "S1", satStart, satEnd);
+        assertEquals("A101", r.getRoomName());
+        assertEquals(1, service.getAll().size());
+    }
+
+    @Test
+    void acceptsBookingAtExactOpeningTime() {
+        ReservationService service = new ReservationService(repository);
+        LocalDateTime exactOpenStart = LocalDateTime.of(2026, 12, 10, 8, 30); // Thursday 08:30
+        LocalDateTime exactOpenEnd = LocalDateTime.of(2026, 12, 10, 10, 0);
+        Reservation r = service.book("A101", "S1", exactOpenStart, exactOpenEnd);
+        assertEquals("A101", r.getRoomName());
+        assertEquals(1, service.getAll().size());
+    }
+
+    @Test
+    void acceptsBookingUntilExactClosingTime() {
+        ReservationService service = new ReservationService(repository);
+        LocalDateTime exactCloseStart = LocalDateTime.of(2026, 12, 10, 20, 30); // Thursday 20:30 - 22:00
+        LocalDateTime exactCloseEnd = LocalDateTime.of(2026, 12, 10, 22, 0);
+        Reservation r = service.book("A101", "S1", exactCloseStart, exactCloseEnd);
         assertEquals("A101", r.getRoomName());
         assertEquals(1, service.getAll().size());
     }
