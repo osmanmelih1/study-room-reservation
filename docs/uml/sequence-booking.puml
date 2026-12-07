@@ -9,10 +9,10 @@ database "ReservationRepository (H2)" as Repo
 
 == Book a Study Room (POST /api/reservations) ==
 
-Student -> Controller : POST /api/reservations\n(roomName, studentId, startTime, endTime)
+Student -> Controller : POST /api/reservations\n(roomName, studentId, start, end)
 activate Controller
 
-Controller -> Service : book(roomName, studentId, startTime, endTime)
+Controller -> Service : book(roomName, studentId, start, end)
 activate Service
 
 Service -> Repo : findByRoomName(roomName)
@@ -33,25 +33,6 @@ else Overlapping reservation exists
     Controller --> Student : 409 Conflict (Error message)
 end
 
-deactivate Controller
-
-== List Reservations (GET /api/reservations) ==
-
-Student -> Controller : GET /api/reservations
-activate Controller
-
-Controller -> Service : findAll()
-activate Service
-
-Service -> Repo : findAll()
-activate Repo
-Repo --> Service : reservationList
-deactivate Repo
-
-Service --> Controller : reservationList
-deactivate Service
-
-Controller --> Student : 200 OK (JSON array)
 deactivate Controller
 
 @enduml
