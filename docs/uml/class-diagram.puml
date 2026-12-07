@@ -38,8 +38,8 @@ class Reservation {
   - id : Long
   - roomName : String
   - studentId : String
-  - startTime : LocalDateTime
-  - endTime : LocalDateTime
+  - start : LocalDateTime
+  - end : LocalDateTime
   - status : ReservationStatus
   + overlaps(other : Reservation) : boolean
   + cancel() : void
