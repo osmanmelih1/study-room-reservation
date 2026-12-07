@@ -41,7 +41,7 @@ class Reservation {
   - start : LocalDateTime
   - end : LocalDateTime
   - status : ReservationStatus
-  + overlaps(other : Reservation) : boolean
+  + overlapsWith(other : Reservation) : boolean
   + cancel() : void
   + complete() : void
 }
