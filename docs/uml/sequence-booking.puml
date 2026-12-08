@@ -1,0 +1,38 @@
+@startuml
+!pragma layout smetana
+autonumber
+
+actor Student
+participant "ReservationController" as Controller
+participant "ReservationService" as Service
+database "ReservationRepository (H2)" as Repo
+
+== Book a Study Room (POST /api/reservations) ==
+
+Student -> Controller : POST /api/reservations\n(roomName, studentId, start, end)
+activate Controller
+
+Controller -> Service : book(roomName, studentId, start, end)
+activate Service
+
+Service -> Repo : findByRoomName(roomName)
+activate Repo
+Repo --> Service : existingReservations
+deactivate Repo
+
+alt No overlapping reservation
+    Service -> Repo : save(newReservation)
+    activate Repo
+    Repo --> Service : savedReservation
+    deactivate Repo
+    Service --> Controller : savedReservation
+    Controller --> Student : 201 Created (JSON)
+else Overlapping reservation exists
+    Service --> Controller : throws ReservationConflictException
+    deactivate Service
+    Controller --> Student : 409 Conflict (Error message)
+end
+
+deactivate Controller
+
+@enduml
