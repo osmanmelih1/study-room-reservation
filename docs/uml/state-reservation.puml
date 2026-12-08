@@ -1,0 +1,22 @@
+@startuml
+!pragma layout smetana
+
+[*] --> ACTIVE : Reservation created\n(all validation rules pass)
+
+ACTIVE --> CANCELLED : Cancelled by owner\nor administrator
+ACTIVE --> COMPLETED : End time passed\n(session finished)
+
+CANCELLED --> [*]
+COMPLETED --> [*]
+
+note right of ACTIVE
+  Slot is locked against
+  overlapping bookings.
+end note
+
+note right of CANCELLED
+  Slot becomes available
+  for new reservations.
+end note
+
+@enduml
