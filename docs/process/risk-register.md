@@ -9,6 +9,6 @@ Owner of this file: Osman Melih Karadağ (SRR-28). Reviewed at each checkpoint. 
 | R-03 | New stack versions (Java 25, Spring Boot 4.2) change APIs and package names | Osman | Medium | Medium | Maven Wrapper, CI on the same JDK (Temurin 25), versions pinned in pom.xml | Open |
 | R-04 | H2 in-memory DB loses data on restart and differs from a production DB | Osman | Medium | Medium | Documented as an architecture decision (SRR-29); synthetic seed data for demo; Docker setup later | Open |
 | R-05 | Simulated client may not reflect real needs | Hayrunisa | Medium | High | Survey with 17 students (Survey-01), requirements review with role-player (SRR-31) | Open |
-| R-06 | Two simultaneous bookings can both pass the overlap check (check-then-save is not atomic) | Osman | Medium | High | Planned concurrency test and locking/constraint decision (SRR-29) | Open |
+| R-06 | Two simultaneous bookings can both pass the overlap check (check-then-save is not atomic) | Osman | Medium | High | Decision in ADR-002 (SRR-29); per-room lock in ReservationService.book() with a 10-thread concurrency test (SRR-34). Holds for one running instance only; revisit if we scale out or move to PostgreSQL | Mitigated |
 | R-07 | Not every member has an identifiable TDD cycle (brief requirement) | Sema Nur | Medium | High | SRR-23 (Hayrunisa) and SRR-24 (Sema Nur) assigned as TDD cards | Mitigating |
 | R-08 | AI-generated content adopted without verification | Osman | Medium | Medium | Every member logs AI use; tests run locally and in CI; reviewer checks content against code | Open |
