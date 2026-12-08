@@ -15,7 +15,7 @@ public class ReservationService {
     public Reservation book(String roomName, String studentId, LocalDateTime start, LocalDateTime end) {
         Reservation r = new Reservation(roomName, studentId, start, end);
         for (Reservation existing : repository.findByRoomName(roomName)) {
-            if (existing.overlapsWith(r)) {
+            if (existing.getStatus() == ReservationStatus.ACTIVE && existing.overlapsWith(r)) {
                 throw new ReservationConflictException("Room " + roomName + " is already booked for this time");
             }
         }
@@ -27,9 +27,9 @@ public class ReservationService {
     }
 
     public void cancel(Long id) {
-        if (!repository.existsById(id)) {
-            throw new ReservationNotFoundException("Reservation not found with id: " + id);
-        }
-        repository.deleteById(id);
+        Reservation reservation = repository.findById(id)
+            .orElseThrow(() -> new ReservationNotFoundException("Reservation not found with id: " + id));
+        reservation.cancel();
+        repository.save(reservation);
     }
 }

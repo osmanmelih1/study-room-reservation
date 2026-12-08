@@ -16,6 +16,9 @@ public class Reservation {
     @Column(name = "end_time")
     private LocalDateTime end;
 
+    @Enumerated(EnumType.STRING)
+    private ReservationStatus status;
+
     protected Reservation() {
         // JPA needs an empty constructor
     }
@@ -28,6 +31,7 @@ public class Reservation {
         this.studentId = studentId;
         this.start = start;
         this.end = end;
+        this.status = ReservationStatus.ACTIVE;
     }
 
     public Long getId() { return id; }
@@ -35,6 +39,11 @@ public class Reservation {
     public String getStudentId() { return studentId; }
     public LocalDateTime getStart() { return start; }
     public LocalDateTime getEnd() { return end; }
+    public ReservationStatus getStatus() { return status; }
+
+    public void cancel() {
+        this.status = ReservationStatus.CANCELLED;
+    }
 
     public boolean overlapsWith(Reservation other) {
         return roomName.equals(other.roomName)
