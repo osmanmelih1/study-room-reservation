@@ -1,0 +1,6 @@
+services:
+  app:
+    build: .
+    image: study-room-reservation:local
+    ports:
+      - "8080:8080"
