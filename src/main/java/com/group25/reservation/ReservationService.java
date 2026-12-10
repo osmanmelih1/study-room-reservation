@@ -24,23 +24,16 @@ public class ReservationService {
     }
 
     public Reservation book(String roomName, String studentId, LocalDateTime start, LocalDateTime end) {
-<<<<<<< HEAD
-        validateOpeningHours(start, end);
-
-        Reservation r = new Reservation(roomName, studentId, start, end);
-        for (Reservation existing : repository.findByRoomName(roomName)) {
-            if (existing.overlapsWith(r)) {
-                throw new ReservationConflictException("Room " + roomName + " is already booked for this time");
-=======
         ReentrantLock lock = roomLocks.computeIfAbsent(roomName, name -> new ReentrantLock());
         lock.lock();
         try {
+            validateOpeningHours(start, end);
+
             Reservation r = new Reservation(roomName, studentId, start, end);
             for (Reservation existing : repository.findByRoomName(roomName)) {
                 if (existing.getStatus() == ReservationStatus.ACTIVE && existing.overlapsWith(r)) {
                     throw new ReservationConflictException("Room " + roomName + " is already booked for this time");
                 }
->>>>>>> origin/main
             }
             return repository.save(r);
         } finally {
