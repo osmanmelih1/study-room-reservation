@@ -1,0 +1,55 @@
+@startuml
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+
+enum ResourceType {
+  ROOM
+  LAB
+}
+
+enum ReservationStatus {
+  ACTIVE
+  CANCELLED
+  COMPLETED
+}
+
+enum Role {
+  STUDENT
+  ADMIN
+}
+
+class Resource {
+  - id : Long
+  - name : String
+  - type : ResourceType
+  - active : boolean
+  + isActive() : boolean
+  + deactivate() : void
+  + activate() : void
+}
+
+class User {
+  - id : String
+  - role : Role
+  + isAdmin() : boolean
+}
+
+class Reservation {
+  - id : Long
+  - roomName : String
+  - studentId : String
+  - start : LocalDateTime
+  - end : LocalDateTime
+  - status : ReservationStatus
+  + overlapsWith(other : Reservation) : boolean
+  + cancel() : void
+  + complete() : void
+}
+
+Resource "1" -- "0..*" Reservation : hosts >
+User "1" -- "0..*" Reservation : owns >
+Resource --> ResourceType
+Reservation --> ReservationStatus
+User --> Role
+
+@enduml

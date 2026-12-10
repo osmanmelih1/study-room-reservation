@@ -1,0 +1,29 @@
+@startuml
+!pragma layout smetana
+autonumber
+
+actor Student
+participant "ReservationController" as Controller
+participant "ReservationService" as Service
+database "ReservationRepository (H2)" as Repo
+
+== List Reservations (GET /api/reservations) ==
+
+Student -> Controller : GET /api/reservations
+activate Controller
+
+Controller -> Service : getAll()
+activate Service
+
+Service -> Repo : findAll()
+activate Repo
+Repo --> Service : reservationList
+deactivate Repo
+
+Service --> Controller : reservationList
+deactivate Service
+
+Controller --> Student : 200 OK (JSON array)
+deactivate Controller
+
+@enduml

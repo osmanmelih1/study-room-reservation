@@ -19,6 +19,7 @@ class ReservationServiceTest {
         ReservationService service = new ReservationService(repository);
         Reservation r = service.book("A101", "S1", start, end);
         assertEquals("A101", r.getRoomName());
+        assertEquals(ReservationStatus.ACTIVE, r.getStatus());
         assertEquals(1, service.getAll().size());
     }
 
@@ -32,11 +33,13 @@ class ReservationServiceTest {
     }
 
     @Test
-    void cancelsExistingReservation() {
+    void cancelsExistingReservationByMarkingStatusCancelled() {
         ReservationService service = new ReservationService(repository);
         Reservation r = service.book("A101", "S1", start, end);
         service.cancel(r.getId());
-        assertTrue(service.getAll().isEmpty());
+
+        assertEquals(1, service.getAll().size());
+        assertEquals(ReservationStatus.CANCELLED, service.getAll().get(0).getStatus());
     }
 
     @Test
@@ -53,7 +56,8 @@ class ReservationServiceTest {
 
         Reservation rebooked = service.book("A101", "S2", start, end);
         assertEquals("S2", rebooked.getStudentId());
-        assertEquals(1, service.getAll().size());
+        assertEquals(ReservationStatus.ACTIVE, rebooked.getStatus());
+        assertEquals(2, service.getAll().size());
     }
 
     @Test

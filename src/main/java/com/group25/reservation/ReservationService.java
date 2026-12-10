@@ -4,6 +4,8 @@ import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.ReentrantLock;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -14,21 +16,36 @@ public class ReservationService {
     private static final LocalTime SATURDAY_CLOSE = LocalTime.of(18, 0);
 
     private final ReservationRepository repository;
+    // ADR-002: one lock per room, so the overlap check and the save run as one step.
+    private final ConcurrentHashMap<String, ReentrantLock> roomLocks = new ConcurrentHashMap<>();
 
     public ReservationService(ReservationRepository repository) {
         this.repository = repository;
     }
 
     public Reservation book(String roomName, String studentId, LocalDateTime start, LocalDateTime end) {
+<<<<<<< HEAD
         validateOpeningHours(start, end);
 
         Reservation r = new Reservation(roomName, studentId, start, end);
         for (Reservation existing : repository.findByRoomName(roomName)) {
             if (existing.overlapsWith(r)) {
                 throw new ReservationConflictException("Room " + roomName + " is already booked for this time");
+=======
+        ReentrantLock lock = roomLocks.computeIfAbsent(roomName, name -> new ReentrantLock());
+        lock.lock();
+        try {
+            Reservation r = new Reservation(roomName, studentId, start, end);
+            for (Reservation existing : repository.findByRoomName(roomName)) {
+                if (existing.getStatus() == ReservationStatus.ACTIVE && existing.overlapsWith(r)) {
+                    throw new ReservationConflictException("Room " + roomName + " is already booked for this time");
+                }
+>>>>>>> origin/main
             }
+            return repository.save(r);
+        } finally {
+            lock.unlock();
         }
-        return repository.save(r);
     }
 
     private void validateOpeningHours(LocalDateTime start, LocalDateTime end) {
@@ -60,9 +77,9 @@ public class ReservationService {
     }
 
     public void cancel(Long id) {
-        if (!repository.existsById(id)) {
-            throw new ReservationNotFoundException("Reservation not found with id: " + id);
-        }
-        repository.deleteById(id);
+        Reservation reservation = repository.findById(id)
+            .orElseThrow(() -> new ReservationNotFoundException("Reservation not found with id: " + id));
+        reservation.cancel();
+        repository.save(reservation);
     }
 }

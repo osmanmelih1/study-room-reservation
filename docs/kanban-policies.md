@@ -31,3 +31,10 @@ Members pull new work themselves only when they have capacity under WIP limits.
 
 Finishing and reviewing work comes before starting new work.
 
+Review policy
+
+Every PR needs one approving review from a teammate who is not the author. The author merges with "Create a merge commit" after approval and green CI, then moves the card to Done.
+
+Review rotation changes every week (Monday). Week of 2026-12-07 to 2026-12-13: Osman -> Sema Nur -> Hayrunisa -> İkranur -> Osman (author -> reviewer). Previous rotation (2026-12-01 to 2026-12-06): Osman -> İkranur -> Hayrunisa -> Sema Nur -> Osman.
+
+If the rotation reviewer already has 2 open reviews, the review goes to the next person in the rotation.
