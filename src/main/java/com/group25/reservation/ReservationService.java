@@ -1,5 +1,6 @@
 package com.group25.reservation;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
@@ -8,8 +9,10 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class ReservationService {
+
+    private static final long MAX_DURATION_MINUTES = 120L;
+
     private final ReservationRepository repository;
-    // ADR-002: one lock per room, so the overlap check and the save run as one step.
     private final ConcurrentHashMap<String, ReentrantLock> roomLocks = new ConcurrentHashMap<>();
 
     public ReservationService(ReservationRepository repository) {
@@ -17,13 +20,21 @@ public class ReservationService {
     }
 
     public Reservation book(String roomName, String studentId, LocalDateTime start, LocalDateTime end) {
-        ReentrantLock lock = roomLocks.computeIfAbsent(roomName, name -> new ReentrantLock());
+        ReentrantLock lock = roomLocks.computeIfAbsent(roomName, k -> new ReentrantLock());
         lock.lock();
         try {
+            if (start == null || end == null || !end.isAfter(start)) {
+                throw new IllegalArgumentException("Invalid reservation time range");
+            }
+            if (Duration.between(start, end).toMinutes() > MAX_DURATION_MINUTES) {
+                throw new IllegalArgumentException("Reservation duration cannot exceed 120 minutes");
+            }
+
             Reservation r = new Reservation(roomName, studentId, start, end);
             for (Reservation existing : repository.findByRoomName(roomName)) {
                 if (existing.getStatus() == ReservationStatus.ACTIVE && existing.overlapsWith(r)) {
-                    throw new ReservationConflictException("Room " + roomName + " is already booked for this time");
+                    throw new ReservationConflictException(
+                            "Room " + roomName + " is already booked for that time slot");
                 }
             }
             return repository.save(r);
@@ -36,10 +47,10 @@ public class ReservationService {
         return repository.findAll();
     }
 
-    public void cancel(Long id) {
+    public Reservation cancel(Long id) {
         Reservation reservation = repository.findById(id)
-            .orElseThrow(() -> new ReservationNotFoundException("Reservation not found with id: " + id));
+                .orElseThrow(() -> new ReservationNotFoundException("Reservation not found: " + id));
         reservation.cancel();
-        repository.save(reservation);
+        return repository.save(reservation);
     }
 }
