@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Room &amp; Laboratory Reservation — Group 25</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --border: #e2e8f0;
+      --success-bg: #ecfdf5;
+      --success-text: #065f46;
+      --success-border: #a7f3d0;
+      --error-bg: #fef2f2;
+      --error-text: #991b1b;
+      --error-border: #fecaca;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 1.75rem;
+    }
+
+    header h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 0.25rem;
+    }
+
+    .rules-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      font-size: 0.88rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 768px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    button {
+      width: 100%;
+      padding: 0.7rem 1rem;
+      background-color: var(--primary);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    button:hover {
+      background-color: var(--primary-hover);
+    }
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .alert {
+      margin-top: 1rem;
+      padding: 0.75rem 0.9rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .alert.success {
+      display: block;
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
+    }
+
+    .alert.error {
+      display: block;
+      background: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid var(--error-border);
+    }
+
+    .table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .table-header h2 {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .refresh-btn {
+      width: auto;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.82rem;
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .refresh-btn:hover {
+      background: #e2e8f0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.65rem 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge-active {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge-cancelled {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 2rem 1rem;
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Study Room &amp; Laboratory Reservation</h1>
+      <p>Book a study room or laboratory slot and view current reservations in real time.</p>
+    </header>
+
+    <div class="rules-banner">
+      <span><strong>Weekdays:</strong> 08:30 – 22:00</span>
+      <span><strong>Saturday:</strong> 09:00 – 18:00</span>
+      <span><strong>Sunday:</strong> Closed</span>
+      <span><strong>Max Duration:</strong> 120 mins (adjacent slots allowed)</span>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <h2>New Reservation</h2>
+        <form id="bookingForm">
+          <div class="form-group">
+            <label for="roomName">Room / Laboratory</label>
+            <select id="roomName" name="roomName" required>
+              <option value="Room A101">Room A101 (Study Room)</option>
+              <option value="Room A102">Room A102 (Study Room)</option>
+              <option value="Room B201">Room B201 (Group Study Room)</option>
+              <option value="Computer Lab 1">Computer Lab 1</option>
+              <option value="Electronics Lab 2">Electronics Lab 2</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="studentId">Student ID</label>
+            <input type="text" id="studentId" name="studentId" placeholder="e.g. 210315042" required />
+          </div>
+
+          <div class="form-group">
+            <label for="date">Date</label>
+            <input type="date" id="date" name="date" required />
+          </div>
+
+          <div class="form-group">
+            <label for="startTime">Start Time</label>
+            <input type="time" id="startTime" name="startTime" value="10:00" required />
+          </div>
+
+          <div class="form-group">
+            <label for="endTime">End Time</label>
+            <input type="time" id="endTime" name="endTime" value="11:30" required />
+          </div>
+
+          <button type="submit" id="submitBtn">Reserve Room</button>
+          <div id="feedback" class="alert" role="alert"></div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="table-header">
+          <h2>Current Reservations</h2>
+          <button type="button" class="refresh-btn" id="refreshBtn">Refresh</button>
+        </div>
+        <div id="tableContainer">
+          <p class="empty-state">Loading reservations...</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "/api/reservations";
+    const form = document.getElementById("bookingForm");
+    const feedback = document.getElementById("feedback");
+    const submitBtn = document.getElementById("submitBtn");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const tableContainer = document.getElementById("tableContainer");
+    const dateInput = document.getElementById("date");
+
+    // Default date to next weekday (or today if weekday)
+    const today = new Date();
+    if (today.getDay() === 0) {
+      today.setDate(today.getDate() + 1);
+    }
+    dateInput.value = today.toISOString().split("T")[0];
+
+    function showFeedback(type, message) {
+      feedback.className = `alert ${type}`;
+      feedback.textContent = message;
+    }
+
+    function formatDateTime(isoString) {
+      if (!isoString) return "-";
+      return isoString.replace("T", " ").slice(0, 16);
+    }
+
+    function escapeHtml(value) {
+      const div = document.createElement("div");
+      div.textContent = value ?? "";
+      return div.innerHTML;
+    }
+
+    async function loadReservations() {
+      try {
+        const response = await fetch(API_URL);
+        if (!response.ok) {
+          throw new Error("Failed to load reservations.");
+        }
+        const items = await response.json();
+
+        if (!items || items.length === 0) {
+          tableContainer.innerHTML = '<p class="empty-state">No reservations recorded yet.</p>';
+          return;
+        }
+
+        const rows = items.map((item) => {
+          const status = item.status || "ACTIVE";
+          const badgeClass = status === "ACTIVE" ? "badge-active" : "badge-cancelled";
+          return `
+            <tr>
+              <td><strong>${escapeHtml(item.roomName)}</strong></td>
+              <td>${escapeHtml(item.studentId)}</td>
+              <td>${escapeHtml(formatDateTime(item.start))}</td>
+              <td>${escapeHtml(formatDateTime(item.end))}</td>
+              <td><span class="badge ${badgeClass}">${escapeHtml(status)}</span></td>
+            </tr>
+          `;
+        }).join("");
+
+        tableContainer.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>Room</th>
+                <th>Student ID</th>
+                <th>Start</th>
+                <th>End</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      } catch (err) {
+        tableContainer.innerHTML = `<p class="empty-state">${escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    async function extractErrorMessage(response) {
+      const text = await response.text();
+      if (!text) return `Request failed with status ${response.status}.`;
+      try {
+        const parsed = JSON.parse(text);
+        return parsed.message || parsed.error || text;
+      } catch {
+        return text;
+      }
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      feedback.className = "alert";
+      submitBtn.disabled = true;
+
+      const roomName = document.getElementById("roomName").value;
+      const studentId = document.getElementById("studentId").value.trim();
+      const date = document.getElementById("date").value;
+      const startTime = document.getElementById("startTime").value;
+      const endTime = document.getElementById("endTime").value;
+
+      const payload = {
+        roomName,
+        studentId,
+        start: `${date}T${startTime}:00`,
+        end: `${date}T${endTime}:00`
+      };
+
+      try {
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          const errorMsg = await extractErrorMessage(response);
+          showFeedback("error", errorMsg);
+          return;
+        }
+
+        const created = await response.json();
+        showFeedback("success", `Reservation #${created.id} confirmed for ${created.roomName}.`);
+        await loadReservations();
+      } catch (err) {
+        showFeedback("error", "Network error while submitting reservation.");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    refreshBtn.addEventListener("click", loadReservations);
+    loadReservations();
+  </script>
+</body>
+</html>
