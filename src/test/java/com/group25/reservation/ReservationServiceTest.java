@@ -23,14 +23,17 @@ class ReservationServiceTest {
     }
 
     @Test
-    void savesReservationWhenNoConflict() {
-        LocalDateTime start = LocalDateTime.of(2026, 12, 10, 10, 0); // Thursday 10:00
-        LocalDateTime end = LocalDateTime.of(2026, 12, 10, 11, 0);   // 60 minutes
+    void createsReservationWithRoomStudentAndTime() {
+        LocalDateTime start = LocalDateTime.of(2026, 12, 10, 10, 0);
+        LocalDateTime end = LocalDateTime.of(2026, 12, 10, 11, 0);
 
         Reservation saved = service.book("A101", "S1", start, end);
 
         assertEquals("A101", saved.getRoomName());
         assertEquals("S1", saved.getStudentId());
+        assertEquals(start, saved.getStart());
+        assertEquals(end, saved.getEnd());
+        assertEquals(ReservationStatus.ACTIVE, saved.getStatus());
         assertEquals(1, service.getAll().size());
     }
 
@@ -47,7 +50,25 @@ class ReservationServiceTest {
     }
 
     @Test
-    void allowsRebookingSameSlotAfterCancellation() {
+    void cancelsReservationToCancelledStatus() {
+        LocalDateTime start = LocalDateTime.of(2026, 12, 10, 10, 0);
+        LocalDateTime end = LocalDateTime.of(2026, 12, 10, 11, 0);
+        Reservation saved = service.book("A101", "S1", start, end);
+
+        Reservation cancelled = service.cancel(saved.getId());
+
+        assertEquals(ReservationStatus.CANCELLED, cancelled.getStatus());
+        assertEquals(1, service.getAll().size());
+    }
+
+    @Test
+    void throwsWhenCancellingNonExistentReservation() {
+        assertThrows(ReservationNotFoundException.class,
+                () -> service.cancel(999999L));
+    }
+
+    @Test
+    void allowsRebookingSameSlotAfterCancellationAndKeepsTwoRecords() {
         LocalDateTime start = LocalDateTime.of(2026, 12, 10, 10, 0);
         LocalDateTime end = LocalDateTime.of(2026, 12, 10, 11, 0);
         Reservation first = service.book("A101", "S1", start, end);
@@ -56,22 +77,25 @@ class ReservationServiceTest {
         Reservation rebooked = service.book("A101", "S2", start, end);
 
         assertEquals("S2", rebooked.getStudentId());
+        assertEquals(ReservationStatus.ACTIVE, rebooked.getStatus());
+        assertEquals(2, service.getAll().size());
     }
 
     @Test
     void acceptsReservationOfExact120Minutes() {
-        LocalDateTime start = LocalDateTime.of(2026, 12, 10, 10, 0); // Thursday 10:00
-        LocalDateTime end = LocalDateTime.of(2026, 12, 10, 12, 0);   // 120 minutes
+        LocalDateTime start = LocalDateTime.of(2026, 12, 10, 10, 0);
+        LocalDateTime end = LocalDateTime.of(2026, 12, 10, 12, 0);
 
         Reservation saved = service.book("A101", "S1", start, end);
 
         assertEquals("A101", saved.getRoomName());
+        assertEquals(ReservationStatus.ACTIVE, saved.getStatus());
     }
 
     @Test
     void rejectsReservationExceeding120Minutes() {
-        LocalDateTime start = LocalDateTime.of(2026, 12, 10, 10, 0); // Thursday 10:00
-        LocalDateTime end = LocalDateTime.of(2026, 12, 10, 12, 1);   // 121 minutes
+        LocalDateTime start = LocalDateTime.of(2026, 12, 10, 10, 0);
+        LocalDateTime end = LocalDateTime.of(2026, 12, 10, 12, 1);
 
         assertThrows(IllegalArgumentException.class,
                 () -> service.book("A101", "S1", start, end));

@@ -26,6 +26,7 @@ public class ReservationService {
             if (start == null || end == null || !end.isAfter(start)) {
                 throw new IllegalArgumentException("Invalid reservation time range");
             }
+            validateOperatingHours(start, end);
             if (Duration.between(start, end).toMinutes() > MAX_DURATION_MINUTES) {
                 throw new IllegalArgumentException("Reservation duration cannot exceed 120 minutes");
             }
@@ -40,6 +41,33 @@ public class ReservationService {
             return repository.save(r);
         } finally {
             lock.unlock();
+        }
+    }
+
+    private void validateOperatingHours(LocalDateTime start, LocalDateTime end) {
+        if (!start.toLocalDate().equals(end.toLocalDate())) {
+            throw new IllegalArgumentException("Reservation must start and end on the same day");
+        }
+
+        switch (start.getDayOfWeek()) {
+            case SUNDAY -> throw new IllegalArgumentException("Reservations are not allowed on Sunday");
+            case SATURDAY -> validateTimeWindow(start, end, 9, 0, 18, 0);
+            default -> validateTimeWindow(start, end, 8, 30, 22, 0);
+        }
+    }
+
+    private void validateTimeWindow(
+            LocalDateTime start,
+            LocalDateTime end,
+            int openHour,
+            int openMinute,
+            int closeHour,
+            int closeMinute) {
+        LocalDateTime openingTime = start.toLocalDate().atTime(openHour, openMinute);
+        LocalDateTime closingTime = start.toLocalDate().atTime(closeHour, closeMinute);
+
+        if (start.isBefore(openingTime) || end.isAfter(closingTime)) {
+            throw new IllegalArgumentException("Reservation is outside operating hours");
         }
     }
 
