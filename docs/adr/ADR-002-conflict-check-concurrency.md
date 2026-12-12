@@ -1,6 +1,6 @@
 # ADR-002: Overlap check in the service layer, serialised per room
 
-- **Status:** Accepted. The overlap check is implemented (SRR-16, SRR-27); the concurrency protection is planned (follow-up card).
+- **Status:** Accepted. The overlap check is implemented (SRR-16, SRR-27); the per-room lock and its concurrency test are implemented in SRR-34 (PR #25, 2026-12-09); R-06 is mitigated.
 - **Date:** 2026-12-08
 - **Jira:** SRR-29
 
