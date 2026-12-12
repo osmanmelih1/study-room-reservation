@@ -18,20 +18,31 @@ jobs:
           cache: maven
       - name: Build and run tests
         run: mvn -B verify
+      - name: Set image version
+        # Version = project version from pom.xml + short commit SHA, e.g. 0.1.0-1a2b3c4
+        run: |
+          VERSION=$(mvn -B -q help:evaluate -Dexpression=project.version -DforceStdout)
+          echo "IMAGE_TAG=${VERSION}-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
       - name: Build Docker image
         # Maven Central sometimes answers 429 (Too Many Requests) to shared CI runners.
         # Retry the image build a few times instead of failing the whole run.
         run: |
           for attempt in 1 2 3; do
-            docker build -t study-room-reservation:ci . && exit 0
+            docker build --build-arg APP_VERSION="$IMAGE_TAG" \
+              -t study-room-reservation:ci -t "study-room-reservation:$IMAGE_TAG" . && exit 0
             echo "docker build failed (attempt $attempt of 3), retrying in 30 s"
             sleep 30
           done
           exit 1
       - name: Smoke test the container
         run: |
-          docker run -d --name srr -p 8080:8080 study-room-reservation:ci
-          for i in $(seq 1 30); do curl -sf http://localhost:8080/api/reservations > /dev/null && break; sleep 2; done
+          docker run -d --name srr -p 8080:8080 "study-room-reservation:$IMAGE_TAG"
+          for i in $(seq 1 30); do curl -sf http://localhost:8080/actuator/health | grep -q '"status":"UP"' && break; sleep 2; done
+          curl -sf http://localhost:8080/actuator/health | grep '"status":"UP"'
           curl -sf -X POST http://localhost:8080/api/reservations -H 'Content-Type: application/json' -d '{"roomName":"A101","studentId":"CI","start":"2026-12-10T10:00:00","end":"2026-12-10T12:00:00"}'
           curl -sf http://localhost:8080/api/reservations
+          for i in $(seq 1 30); do [ "$(docker inspect -f '{{.State.Health.Status}}' srr)" = healthy ] && break; sleep 2; done
+          docker inspect -f 'Docker health: {{.State.Health.Status}}' srr
+          [ "$(docker inspect -f '{{.State.Health.Status}}' srr)" = healthy ]
+          docker image ls study-room-reservation
           docker rm -f srr
