@@ -13,7 +13,7 @@ Done: reviewed, tests pass, merged into main.
 
 WIP limits
 
-In Progress: max 4 (one item per member), Review: max 2.
+In Progress: max 4 (one item per member), Review: max 3 (raised from 2 on 2026-12-11 22:37 after five WIP breaches in the Review column; see docs/process/flow-metrics.md, section 8).
 
 Reason: limit multitasking and make sure reviews are not delayed.
 
