@@ -1,4 +1,4 @@
-﻿# Software Requirements Specification (SRS) — Study Room and Laboratory Reservation System
+# Software Requirements Specification (SRS) — Study Room and Laboratory Reservation System
 
 - **Document Version:** 1.1
 - **Status:** Reviewed Baseline v1.1 (reviewed in `SRR-31` / `review-01.md`; `CR-3` applied)
@@ -72,7 +72,7 @@ Full stakeholder profiles, conflicts, and decision authorities are maintained in
 
 - **A-01 (Zero Cleanup Buffer):** Adjacent reservations (e.g., `10:00–11:00` followed immediately by `11:00–12:00`) are permitted without mandatory buffer intervals (`Interview-01`, Q6).
 - **A-02 (Single Campus Timezone):** All reservation timestamps (`start`, `end`) are processed and stored in local campus time (`Europe/Istanbul`, UTC+3) (`Interview-01`).
-- **A-03 (Simulated Authentication Context):** Caller identity and role are supplied via simulated HTTP headers `X-Student-Id` and `X-User-Role` (`STUDENT` or `ADMIN`, defaulting to `STUDENT` when omitted; `POST /api/reservations` also accepts `studentId` in the JSON payload) without external university SSO integration (`proposal.md`, `CR-3`).
+- **A-03 (Simulated Authentication Context — Planned):** Caller identity and role are planned to be supplied via simulated HTTP headers `X-Student-Id` and `X-User-Role` (`STUDENT` or `ADMIN`, defaulting to `STUDENT` when omitted; `POST /api/reservations` currently accepts `studentId` in the JSON payload) without external university SSO integration (`proposal.md`, `CR-3`).
 - **D-01 (Baseline & Tooling Dependencies):** Builds on `Interview-01` (`SRR-8`), `Survey-01` (`SRR-9`), `stakeholders.md` (`SRR-7`), and `change-log.md` (`SRR-28`). Coverage verification in `NFR-04` depends on JaCoCo configuration (`SRR-32`).
 - **Implementation Alignment Note (HTTP 400 Mapping):** Requirements `SR-04`, `SR-06`, `SR-07`, and `SR-08` specify `HTTP 400 Bad Request` at the REST API boundary. `ReservationController` maps domain `IllegalArgumentException` failures to `HTTP 400 Bad Request` via `@ExceptionHandler(IllegalArgumentException.class)` (`SRR-33`, PR #33, `CR-3`).
 
