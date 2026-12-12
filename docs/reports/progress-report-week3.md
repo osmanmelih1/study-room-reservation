@@ -157,7 +157,7 @@ Current test suite: 26 tests on `main` (unit, `@DataJpaTest` repository, MockMvc
 ## 12. Individual contributions (each member writes 2–3 sentences)
 
 - **Osman Melih Karadağ:** _TODO_
-- **Hayrunisa Öztürk:** _TODO_
+- **Hayrunisa Öztürk:** Implemented the web booking and cancellation interface (`index.html`, SRR-20) along with the `DELETE /api/reservations/{id}` REST endpoint and `ReservationNotFoundException` handling (SRR-39) following a strict TDD workflow with separate RED and GREEN commits. Conducted real-world customer elicitation session 01 (`docs/elicitation/customer-feedback.md`, SRR-41) and mapped stakeholder takeaways directly to requirement IDs (`SR-02`–`SR-07`) and `CR-1`. Additionally, performed peer code reviews across backend concurrency, architecture, CI workflow, and flow metrics pull requests (#25, #29, #30, #36).
 - **Sema Nur Yağcı:** _TODO_
 - **İkranur Kara:** _TODO_
 
