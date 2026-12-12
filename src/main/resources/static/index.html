@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Study Room &amp; Laboratory Reservation — Group 25</title>
+  <title>Study Room &amp; Laboratory Reservation &mdash; Group 25</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -36,7 +36,7 @@
     }
 
     .container {
-      max-width: 960px;
+      max-width: 1020px;
       margin: 0 auto;
     }
 
@@ -71,7 +71,7 @@
 
     .grid {
       display: grid;
-      grid-template-columns: 1fr 1.4fr;
+      grid-template-columns: 1fr 1.55fr;
       gap: 1.5rem;
       align-items: start;
     }
@@ -196,6 +196,19 @@
       background: #e2e8f0;
     }
 
+    .cancel-btn {
+      width: auto;
+      padding: 0.28rem 0.6rem;
+      font-size: 0.78rem;
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .cancel-btn:hover {
+      background: #fecaca;
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
@@ -204,7 +217,7 @@
 
     th, td {
       text-align: left;
-      padding: 0.65rem 0.5rem;
+      padding: 0.65rem 0.45rem;
       border-bottom: 1px solid var(--border);
     }
 
@@ -246,12 +259,12 @@
   <div class="container">
     <header>
       <h1>Study Room &amp; Laboratory Reservation</h1>
-      <p>Book a study room or laboratory slot and view current reservations in real time.</p>
+      <p>Book a study room or laboratory slot and view or cancel reservations in real time.</p>
     </header>
 
     <div class="rules-banner">
-      <span><strong>Weekdays:</strong> 08:30 – 22:00</span>
-      <span><strong>Saturday:</strong> 09:00 – 18:00</span>
+      <span><strong>Weekdays:</strong> 08:30 &ndash; 22:00</span>
+      <span><strong>Saturday:</strong> 09:00 &ndash; 18:00</span>
       <span><strong>Sunday:</strong> Closed</span>
       <span><strong>Max Duration:</strong> 120 mins (adjacent slots allowed)</span>
     </div>
@@ -340,6 +353,21 @@
       return div.innerHTML;
     }
 
+    async function cancelReservation(id) {
+      try {
+        const response = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+        if (!response.ok) {
+          const errorMsg = await extractErrorMessage(response);
+          showFeedback("error", errorMsg);
+          return;
+        }
+        showFeedback("success", `Reservation #${id} cancelled.`);
+        await loadReservations();
+      } catch (err) {
+        showFeedback("error", "Network error while cancelling reservation.");
+      }
+    }
+
     async function loadReservations() {
       try {
         const response = await fetch(API_URL);
@@ -356,6 +384,9 @@
         const rows = items.map((item) => {
           const status = item.status || "ACTIVE";
           const badgeClass = status === "ACTIVE" ? "badge-active" : "badge-cancelled";
+          const actionCell = status === "ACTIVE"
+            ? `<button type="button" class="cancel-btn" onclick="cancelReservation(${Number(item.id)})">Cancel</button>`
+            : "&mdash;";
           return `
             <tr>
               <td><strong>${escapeHtml(item.roomName)}</strong></td>
@@ -363,6 +394,7 @@
               <td>${escapeHtml(formatDateTime(item.start))}</td>
               <td>${escapeHtml(formatDateTime(item.end))}</td>
               <td><span class="badge ${badgeClass}">${escapeHtml(status)}</span></td>
+              <td>${actionCell}</td>
             </tr>
           `;
         }).join("");
@@ -376,6 +408,7 @@
                 <th>Start</th>
                 <th>End</th>
                 <th>Status</th>
+                <th>Action</th>
               </tr>
             </thead>
             <tbody>${rows}</tbody>

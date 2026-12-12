@@ -1,5 +1,6 @@
 package com.group25.reservation;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -74,6 +75,27 @@ class ReservationControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json))
             .andExpect(status().isBadRequest())
+            .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.emptyString())));
+    }
+
+    @Test
+    void cancelsReservationViaDeleteAndShowsCancelledInGet() throws Exception {
+        Reservation saved = service.book("A101", "S1", start, end);
+
+        mockMvc.perform(delete("/api/reservations/{id}", saved.getId()))
+            .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/reservations"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].id").value(saved.getId()))
+            .andExpect(jsonPath("$[0].status").value("CANCELLED"));
+    }
+
+    @Test
+    void returns404WhenCancellingNonExistentReservation() throws Exception {
+        mockMvc.perform(delete("/api/reservations/{id}", 99999L))
+            .andExpect(status().isNotFound())
             .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.emptyString())));
     }
 }
