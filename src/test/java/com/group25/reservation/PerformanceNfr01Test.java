@@ -94,8 +94,13 @@ class PerformanceNfr01Test {
         pool.shutdown();
 
         Collections.sort(latenciesMs);
-        int p95Index = (int) Math.ceil(0.95 * latenciesMs.size()) - 1;
-        long p95LatencyMs = latenciesMs.get(p95Index);
+        long p50LatencyMs = latenciesMs.get((int) Math.ceil(0.50 * latenciesMs.size()) - 1);
+        long p95LatencyMs = latenciesMs.get((int) Math.ceil(0.95 * latenciesMs.size()) - 1);
+        long maxLatencyMs = latenciesMs.get(latenciesMs.size() - 1);
+
+        System.out.printf(
+            "[NFR-01] Concurrent requests=%d, existing records=%d -> p50=%d ms, p95=%d ms (threshold <= %d ms), max=%d ms%n",
+            CONCURRENT_REQUESTS, EXISTING_RECORDS, p50LatencyMs, p95LatencyMs, P95_THRESHOLD_MS, maxLatencyMs);
 
         assertTrue(
             p95LatencyMs <= P95_THRESHOLD_MS,
