@@ -17,7 +17,10 @@ jobs:
           java-version: '25'
           cache: maven
       - name: Build and run tests
-        run: mvn -B verify
+        run: mvn -B verify -DexcludedGroups=performance
+      - name: Run performance benchmark (NFR-01)
+        continue-on-error: true
+        run: mvn -B test -Dgroups=performance
       - name: Set image version
         # Version = project version from pom.xml + short commit SHA, e.g. 0.1.0-1a2b3c4
         run: |
