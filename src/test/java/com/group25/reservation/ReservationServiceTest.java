@@ -119,4 +119,28 @@ class ReservationServiceTest {
         assertEquals("A101", r.getRoomName());
         assertEquals(1, service.getAll().size());
     }
+
+    @Test
+    void acceptsExactly120MinutesDuration() {
+        LocalDateTime start = LocalDateTime.of(2026, 12, 15, 10, 0);
+        LocalDateTime end = LocalDateTime.of(2026, 12, 15, 12, 0);
+
+        ReservationService service = new ReservationService(repository);
+        Reservation saved = service.book("ROOM-1", "S101", start, end);
+
+        assertNotNull(saved);
+    }
+
+    @Test
+    void rejectsDurationExceeding120Minutes() {
+        LocalDateTime start = LocalDateTime.of(2026, 12, 15, 10, 0);
+        LocalDateTime end = LocalDateTime.of(2026, 12, 15, 12, 1);
+
+        ReservationService service = new ReservationService(repository);
+
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> service.book("ROOM-1", "S101", start, end)
+        );
+    }
 }
