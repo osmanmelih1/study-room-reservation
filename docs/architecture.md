@@ -1,8 +1,8 @@
 # Architecture Description: Study Room Reservation System
 
-- **Version:** 1.0 (2026-12-08)
-- **Jira:** SRR-29
-- **Scope:** describes the code on `main` as of 2026-12-08 (after PR #22). Planned parts are marked **(planned)**.
+- **Version:** 1.1 (2026-12-10): deployment view updated for Docker (SRR-35), per-room lock (SRR-34) and opening hours (SRR-23) implemented
+- **Jira:** SRR-29 (v1.0), SRR-36 (v1.1)
+- **Scope:** describes the code on `main` as of 2026-12-10 (after PR #17, PR #24, PR #25 and PR #26). Planned parts are marked **(planned)**.
 
 ## 1. Goals and constraints
 
@@ -26,7 +26,7 @@ HTTP client (browser, curl, tests)
                ▼
 ┌──────────────────────────────┐
 │ Service layer                │  ReservationService
-│ business rules               │  overlap check, opening hours (PR #17, planned),
+│ business rules               │  overlap check, opening hours (SRR-23),
 │                              │  cancel = status CANCELLED
 └──────────────┬───────────────┘
                ▼
@@ -71,28 +71,36 @@ See the sequence diagrams in `docs/uml/` (SRR-22): booking with the 201 and 409 
 
 ## 4. Deployment view
 
-**Current:**
+**Demo and delivery (Docker, SRR-35):**
 
 ```
-Developer PC (Windows, JDK 25)          GitHub
-┌───────────────────────────┐          ┌──────────────────────────────┐
-│ .\mvnw.cmd spring-boot:run│  push →  │ GitHub Actions "CI"          │
-│  └ JVM: Spring Boot app   │          │  build-and-test job:         │
-│     ├ embedded Tomcat :8080│          │  Temurin 25, mvn -B verify   │
-│     └ H2 in-memory DB     │          │  required check on main      │
-└───────────────────────────┘          └──────────────────────────────┘
+Any machine with Docker                    GitHub
+┌─────────────────────────────────┐        ┌───────────────────────────────────┐
+│ docker compose up --build       │ push → │ GitHub Actions "CI"               │
+│  └ container "app"              │        │  build-and-test job (required):   │
+│     image study-room-reservation│        │   Temurin 25, mvn -B verify       │
+│     eclipse-temurin:25-jre,     │        │   docker build                    │
+│     non-root user               │        │   smoke test: run container,      │
+│     └ JVM: Spring Boot app      │        │   POST + GET /api/reservations    │
+│        ├ embedded Tomcat :8080 ─┼─ host port 8080                            │
+│        └ H2 in-memory DB        │        └───────────────────────────────────┘
+└─────────────────────────────────┘
 ```
 
-One process holds the web server, the application and the database. Data is lost on restart (R-04).
+- The `Dockerfile` is multi-stage: the build stage (`eclipse-temurin:25-jdk`) runs the Maven Wrapper to package the jar, and the runtime stage (`eclipse-temurin:25-jre`) only holds the jar and runs it as a non-root user.
+- `docker-compose.yml` starts the single `app` service and maps port 8080. There is no database container: H2 runs inside the application process (ADR-001), so data is lost when the container stops (R-04).
+- CI builds the same image on every push and pull request and smoke-tests it, so the delivered image is checked by the pipeline, not only on a developer PC.
 
-**Planned (delivery/ops part of the brief):** a Dockerfile that packages the Spring Boot jar, and a Docker Compose file to start it for the demo. If a persistent database is needed, PostgreSQL would be added as a second container; ADR-001 lists what would change.
+**Development (without Docker):** `.\mvnw.cmd spring-boot:run` on a developer PC with JDK 25 starts the same single process (embedded Tomcat on 8080 + H2).
+
+**Possible later change:** if persistent data is needed, PostgreSQL would be added as a second Compose service; ADR-001 lists what would change, and ADR-002 notes that the per-room lock then has to move to the database.
 
 ## 5. Architecture decisions
 
 | ID | Decision | Status |
 |---|---|---|
 | [ADR-001](adr/ADR-001-spring-boot-h2.md) | Spring Boot with an H2 in-memory database | Accepted |
-| [ADR-002](adr/ADR-002-conflict-check-concurrency.md) | Overlap check in the service layer, serialised per room | Accepted (concurrency part planned) |
+| [ADR-002](adr/ADR-002-conflict-check-concurrency.md) | Overlap check in the service layer, serialised per room | Accepted, implemented (SRR-16, SRR-27, SRR-34) |
 
 ## 6. Traceability
 
@@ -101,5 +109,5 @@ One process holds the web server, the application and the database. Data is lost
 | SR-01, SR-09 (POST/GET endpoints) | REST layer |
 | SR-02, SR-03 (overlap, adjacent slots) | `Reservation.overlapsWith`, `ReservationService.book` |
 | SR-10 (cancel = CANCELLED) | `ReservationService.cancel`, `Reservation.cancel` |
-| NFR-02 (no double booking under concurrency) | ADR-002 |
+| NFR-02 (no double booking under concurrency) | ADR-002, per-room lock in `ReservationService.book`, `ConcurrentBookingTest` (SRR-34) |
 | NFR-04 (CI, coverage) | GitHub Actions; JaCoCo planned (SRR-32) |

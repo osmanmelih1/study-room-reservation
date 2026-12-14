@@ -1,7 +1,9 @@
 package com.group25.reservation;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -61,5 +63,39 @@ class ReservationControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json))
             .andExpect(status().isConflict());
+    }
+
+    @Test
+    void rejectsSundayReservationWith400() throws Exception {
+        String json = """
+            {"roomName":"A101","studentId":"S1",
+             "start":"2026-12-13T10:00:00","end":"2026-12-13T11:00:00"}
+            """;
+        mockMvc.perform(post("/api/reservations")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json))
+            .andExpect(status().isBadRequest())
+            .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.emptyString())));
+    }
+
+    @Test
+    void cancelsReservationViaDeleteAndShowsCancelledInGet() throws Exception {
+        Reservation saved = service.book("A101", "S1", start, end);
+
+        mockMvc.perform(delete("/api/reservations/{id}", saved.getId()))
+            .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/reservations"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].id").value(saved.getId()))
+            .andExpect(jsonPath("$[0].status").value("CANCELLED"));
+    }
+
+    @Test
+    void returns404WhenCancellingNonExistentReservation() throws Exception {
+        mockMvc.perform(delete("/api/reservations/{id}", 99999L))
+            .andExpect(status().isNotFound())
+            .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.emptyString())));
     }
 }
