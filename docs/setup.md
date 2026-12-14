@@ -23,7 +23,7 @@ docker compose version
 ## 2. Clone the Repository
 ```
 bash
-git clone [https://github.com/osmanmelih1/study-room-reservation.git](https://github.com/osmanmelih1/study-room-reservation.git)
+git clone https://github.com/osmanmelih1/study-room-reservation.git
 cd study-room-reservation
 ```
 
@@ -106,5 +106,5 @@ powershell
 
 ## 9. Clean-Clone Verification Log (`SRR-54`)
 - **Date:** 2026-12-14 | **Environment:** Windows 11, Temurin JDK 25.0.5.1, Docker Desktop
-- Cloned `[https://github.com/osmanmelih1/study-room-reservation.git](https://github.com/osmanmelih1/study-room-reservation.git)` into a fresh empty folder (`%TEMP%\srr-clean-test`) and ran `.\mvnw.cmd -B test -DexcludedGroups=performance` $\rightarrow$ `33/33` tests passed on the first run.
+- Cloned `https://github.com/osmanmelih1/study-room-reservation.git` into a fresh empty folder (`%TEMP%\srr-clean-test`) and ran `.\mvnw.cmd -B test -DexcludedGroups=performance` $\rightarrow$ `33/33` tests passed on the first run.
 - Fixes documented from verification: Explicitly noted `curl.exe` for PowerShell and JDBC URL `jdbc:h2:mem:srr` for H2 Console.
