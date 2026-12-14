@@ -1,6 +1,7 @@
 package com.group25.reservation;
 
 import java.time.DayOfWeek;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
@@ -28,6 +29,10 @@ public class ReservationService {
         lock.lock();
         try {
             validateOpeningHours(start, end);
+
+            if (Duration.between(start, end).toMinutes() > 120) {
+                throw new IllegalArgumentException("Reservation duration cannot exceed 120 minutes");
+            }
 
             Reservation r = new Reservation(roomName, studentId, start, end);
             for (Reservation existing : repository.findByRoomName(roomName)) {
