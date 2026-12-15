@@ -1,6 +1,9 @@
 package com.group25.reservation;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.List;
+import java.util.Locale;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -10,6 +13,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -29,8 +33,35 @@ public class ReservationController {
     }
 
     @GetMapping
-    public List<Reservation> list() {
-        return service.getAll();
+    public List<Reservation> list(
+            @RequestParam(required = false) String date,
+            @RequestParam(required = false) String room,
+            @RequestParam(required = false) String status) {
+        LocalDate parsedDate = parseDate(date);
+        ReservationStatus parsedStatus = parseStatus(status);
+        return service.findReservations(parsedDate, room, parsedStatus);
+    }
+
+    private LocalDate parseDate(String date) {
+        if (date == null || date.isBlank()) {
+            return null;
+        }
+        try {
+            return LocalDate.parse(date.trim());
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("Invalid date format, expected YYYY-MM-DD: " + date);
+        }
+    }
+
+    private ReservationStatus parseStatus(String status) {
+        if (status == null || status.isBlank()) {
+            return null;
+        }
+        try {
+            return ReservationStatus.valueOf(status.trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Invalid status value: " + status);
+        }
     }
 
     @DeleteMapping("/{id}")
