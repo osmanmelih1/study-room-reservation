@@ -111,6 +111,29 @@ class CancellationRulesTest {
     }
 
     @Test
+    void missingXUserRoleDefaultsToStudentRules() throws Exception {
+        mockMvc.perform(delete("/api/reservations/{id}", reservationId)
+                .header("X-Student-Id", "S999"))
+            .andExpect(status().isForbidden());
+
+        mockMvc.perform(delete("/api/reservations/{id}", reservationId)
+                .header("X-Student-Id", "S101"))
+            .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void missingOrBlankXStudentIdReturns403ForStudent() throws Exception {
+        mockMvc.perform(delete("/api/reservations/{id}", reservationId)
+                .header("X-User-Role", "STUDENT"))
+            .andExpect(status().isForbidden());
+
+        mockMvc.perform(delete("/api/reservations/{id}", reservationId)
+                .header("X-Student-Id", "   ")
+                .header("X-User-Role", "STUDENT"))
+            .andExpect(status().isForbidden());
+    }
+
+    @Test
     void adminCanCancelAnyReservationEvenWithin15Minutes() throws Exception {
         String payload = """
             {"roomName":"B104","studentId":"S202",

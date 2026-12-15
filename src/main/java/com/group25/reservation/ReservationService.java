@@ -104,6 +104,7 @@ public class ReservationService {
             .toList();
     }
 
+    // Convenience overload for internal/legacy callers; defaults to ADMIN role with no student restriction.
     public void cancel(Long id) {
         cancel(id, "ADMIN", null);
     }
