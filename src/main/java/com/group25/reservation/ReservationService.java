@@ -15,6 +15,7 @@ public class ReservationService {
     private static final LocalTime WEEKDAY_CLOSE = LocalTime.of(22, 0);
     private static final LocalTime SATURDAY_OPEN = LocalTime.of(9, 0);
     private static final LocalTime SATURDAY_CLOSE = LocalTime.of(18, 0);
+    private static final long MAX_DURATION_MINUTES = 120;
 
     private final ReservationRepository repository;
     // ADR-002: one lock per room, so the overlap check and the save run as one step.
@@ -29,20 +30,29 @@ public class ReservationService {
         lock.lock();
         try {
             validateOpeningHours(start, end);
+            validateDuration(start, end);
 
-            if (Duration.between(start, end).toMinutes() > 120) {
-                throw new IllegalArgumentException("Reservation duration cannot exceed 120 minutes");
-            }
-
-            Reservation r = new Reservation(roomName, studentId, start, end);
-            for (Reservation existing : repository.findByRoomName(roomName)) {
-                if (existing.getStatus() == ReservationStatus.ACTIVE && existing.overlapsWith(r)) {
-                    throw new ReservationConflictException("Room " + roomName + " is already booked for this time");
-                }
-            }
-            return repository.save(r);
+            Reservation candidate = new Reservation(roomName, studentId, start, end);
+            ensureRoomAvailable(roomName, candidate);
+            return repository.save(candidate);
         } finally {
             lock.unlock();
+        }
+    }
+
+    private void validateDuration(LocalDateTime start, LocalDateTime end) {
+        if (Duration.between(start, end).toMinutes() > MAX_DURATION_MINUTES) {
+            throw new IllegalArgumentException(
+                "Reservation duration cannot exceed " + MAX_DURATION_MINUTES + " minutes"
+            );
+        }
+    }
+
+    private void ensureRoomAvailable(String roomName, Reservation candidate) {
+        for (Reservation existing : repository.findByRoomName(roomName)) {
+            if (existing.getStatus() == ReservationStatus.ACTIVE && existing.overlapsWith(candidate)) {
+                throw new ReservationConflictException("Room " + roomName + " is already booked for this time");
+            }
         }
     }
 
