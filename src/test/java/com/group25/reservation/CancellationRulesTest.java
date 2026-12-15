@@ -19,6 +19,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -39,12 +41,12 @@ class CancellationRulesTest {
     @Autowired
     private ReservationRepository repository;
 
+    private final ObjectMapper objectMapper = new ObjectMapper();
     private Long reservationId;
 
     private long extractId(MvcResult res) throws Exception {
-        String body = res.getResponse().getContentAsString();
-        String digits = body.replaceAll("[^0-9]", " ").trim().split("\\s+")[0];
-        return Long.parseLong(digits);
+        JsonNode node = objectMapper.readTree(res.getResponse().getContentAsString());
+        return node.get("id").asLong();
     }
 
     @BeforeEach
