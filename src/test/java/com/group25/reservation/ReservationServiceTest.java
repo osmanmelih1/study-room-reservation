@@ -184,4 +184,34 @@ class ReservationServiceTest {
         );
         assertEquals(0, service.getAll().size());
     }
+
+    @Test
+    void allowsAdjacentPrecedingBookingInSameRoom() {
+        ReservationService service = new ReservationService(repository);
+        LocalDateTime laterStart = LocalDateTime.of(2026, 12, 10, 12, 0);
+        LocalDateTime laterEnd = LocalDateTime.of(2026, 12, 10, 14, 0);
+        LocalDateTime earlierStart = LocalDateTime.of(2026, 12, 10, 10, 0);
+
+        Reservation second = service.book("A101", "S1", laterStart, laterEnd);
+        Reservation first = service.book("A101", "S2", earlierStart, laterStart);
+
+        assertNotNull(second.getId());
+        assertNotNull(first.getId());
+        assertEquals(2, service.getAll().size());
+    }
+
+    @Test
+    void rejectsNullStartOrEndTime() {
+        ReservationService service = new ReservationService(repository);
+
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> service.book("A101", "S1", null, end)
+        );
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> service.book("A101", "S1", start, null)
+        );
+        assertEquals(0, service.getAll().size());
+    }
 }
