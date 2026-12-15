@@ -82,7 +82,7 @@ class ReservationControllerTest {
     void cancelsReservationViaDeleteAndShowsCancelledInGet() throws Exception {
         Reservation saved = service.book("A101", "S1", start, end);
 
-        mockMvc.perform(delete("/api/reservations/{id}", saved.getId()))
+        mockMvc.perform(delete("/api/reservations/{id}", saved.getId()).header("X-User-Role", "ADMIN"))
             .andExpect(status().isNoContent());
 
         mockMvc.perform(get("/api/reservations"))
