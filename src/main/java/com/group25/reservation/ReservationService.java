@@ -2,6 +2,7 @@ package com.group25.reservation;
 
 import java.time.DayOfWeek;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
@@ -82,6 +83,14 @@ public class ReservationService {
 
     public List<Reservation> getAll() {
         return repository.findAll();
+    }
+
+    public List<Reservation> findReservations(LocalDate date, String room, ReservationStatus status) {
+        return repository.findAll().stream()
+            .filter(r -> date == null || r.getStart().toLocalDate().equals(date))
+            .filter(r -> room == null || room.isBlank() || r.getRoomName().equalsIgnoreCase(room.trim()))
+            .filter(r -> status == null || r.getStatus() == status)
+            .toList();
     }
 
     public void cancel(Long id) {
