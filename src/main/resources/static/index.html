@@ -364,7 +364,15 @@
 
     async function cancelReservation(id) {
       try {
-        const response = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+                const roleEl = document.getElementById("roleSelect");
+        const studentEl = document.getElementById("studentIdInput");
+        const role = (roleEl && roleEl.value ? roleEl.value : "STUDENT").trim().toUpperCase();
+        const studentId = studentEl && studentEl.value ? studentEl.value.trim() : "";
+        const headers = { "X-User-Role": role };
+        if (studentId) {
+          headers["X-Student-Id"] = studentId;
+        }
+        const response = await fetch(`${API_URL}/${id}`, { method: "DELETE", headers });
         if (!response.ok) {
           const errorMsg = await extractErrorMessage(response);
           showFeedback("error", errorMsg);
