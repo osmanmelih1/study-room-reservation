@@ -256,6 +256,15 @@
   </style>
 </head>
 <body>
+<div id="cancelAuthControls" style="margin: 12px 0; display: flex; gap: 8px; align-items: center;">
+  <label for="studentIdInput">Student ID:</label>
+  <input id="studentIdInput" type="text" placeholder="e.g. S101" />
+  <label for="roleSelect">Role:</label>
+  <select id="roleSelect">
+    <option value="STUDENT" selected>STUDENT</option>
+    <option value="ADMIN">ADMIN</option>
+  </select>
+</div>
   <div class="container">
     <header>
       <h1>Study Room &amp; Laboratory Reservation</h1>
@@ -355,7 +364,15 @@
 
     async function cancelReservation(id) {
       try {
-        const response = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+                const roleEl = document.getElementById("roleSelect");
+        const studentEl = document.getElementById("studentIdInput");
+        const role = (roleEl && roleEl.value ? roleEl.value : "STUDENT").trim().toUpperCase();
+        const studentId = studentEl && studentEl.value ? studentEl.value.trim() : "";
+        const headers = { "X-User-Role": role };
+        if (studentId) {
+          headers["X-Student-Id"] = studentId;
+        }
+        const response = await fetch(`${API_URL}/${id}`, { method: "DELETE", headers });
         if (!response.ok) {
           const errorMsg = await extractErrorMessage(response);
           showFeedback("error", errorMsg);

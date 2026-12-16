@@ -79,7 +79,7 @@ class ReservationIntegrationTest {
         String body = createdResult.getResponse().getContentAsString();
         long reservationId = Long.parseLong(body.replaceAll(".*\"id\"\\s*:\\s*(\\d+).*", "$1"));
 
-        mockMvc.perform(delete("/api/reservations/{id}", reservationId))
+        mockMvc.perform(delete("/api/reservations/{id}", reservationId).header("X-User-Role", "ADMIN"))
             .andExpect(status().isNoContent());
 
         String rebookSameSlot = """

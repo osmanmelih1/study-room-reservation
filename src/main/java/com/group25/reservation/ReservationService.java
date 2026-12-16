@@ -1,13 +1,16 @@
 package com.group25.reservation;
 
+import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantLock;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -17,13 +20,21 @@ public class ReservationService {
     private static final LocalTime SATURDAY_OPEN = LocalTime.of(9, 0);
     private static final LocalTime SATURDAY_CLOSE = LocalTime.of(18, 0);
     private static final long MAX_DURATION_MINUTES = 120;
+    private static final long MIN_STUDENT_CANCEL_NOTICE_MINUTES = 15;
 
     private final ReservationRepository repository;
+    private final Clock clock;
     // ADR-002: one lock per room, so the overlap check and the save run as one step.
     private final ConcurrentHashMap<String, ReentrantLock> roomLocks = new ConcurrentHashMap<>();
 
-    public ReservationService(ReservationRepository repository) {
+    @Autowired
+    public ReservationService(ReservationRepository repository, Clock clock) {
         this.repository = repository;
+        this.clock = clock;
+    }
+
+    public ReservationService(ReservationRepository repository) {
+        this(repository, Clock.system(java.time.ZoneId.of("Europe/Istanbul")));
     }
 
     public Reservation book(String roomName, String studentId, LocalDateTime start, LocalDateTime end) {
@@ -93,9 +104,39 @@ public class ReservationService {
             .toList();
     }
 
+    // Convenience overload for internal/legacy callers; defaults to ADMIN role with no student restriction.
     public void cancel(Long id) {
+        cancel(id, "ADMIN", null);
+    }
+
+    public void cancel(Long id, String roleHeader, String studentIdHeader) {
         Reservation reservation = repository.findById(id)
             .orElseThrow(() -> new ReservationNotFoundException("Reservation not found with id: " + id));
+
+        if (reservation.getStatus() == ReservationStatus.CANCELLED) {
+            throw new ReservationAlreadyCancelledException("Reservation is already cancelled: " + id);
+        }
+
+        String role = (roleHeader == null || roleHeader.isBlank())
+            ? "STUDENT"
+            : roleHeader.trim().toUpperCase(Locale.ROOT);
+
+        if ("STUDENT".equals(role)) {
+            if (studentIdHeader == null || studentIdHeader.isBlank()
+                    || !studentIdHeader.trim().equals(reservation.getStudentId())) {
+                throw new ReservationForbiddenException("Students can only cancel their own reservations");
+            }
+            LocalDateTime now = LocalDateTime.now(clock);
+            Duration untilStart = Duration.between(now, reservation.getStart());
+            if (untilStart.compareTo(Duration.ofMinutes(MIN_STUDENT_CANCEL_NOTICE_MINUTES)) < 0) {
+                throw new ReservationForbiddenException(
+                    "Students must cancel at least " + MIN_STUDENT_CANCEL_NOTICE_MINUTES + " minutes before start time"
+                );
+            }
+        } else if (!"ADMIN".equals(role)) {
+            throw new IllegalArgumentException("Invalid user role: " + roleHeader);
+        }
+
         reservation.cancel();
         repository.save(reservation);
     }
