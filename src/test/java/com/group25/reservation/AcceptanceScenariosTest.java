@@ -1,6 +1,8 @@
 package com.group25.reservation;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -35,10 +37,52 @@ class AcceptanceScenariosTest {
              "start":"2026-12-18T10:00:00","end":"2026-12-18T11:00:00"}
             """;
 
-        // RED adımı için kasıtlı olarak 201 yerine 202 (isAccepted) bekliyoruz:
         mockMvc.perform(post("/api/reservations")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(payload))
-            .andExpect(status().isAccepted());
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.roomName").value("A101"))
+            .andExpect(jsonPath("$.studentId").value("S1"))
+            .andExpect(jsonPath("$.status").value("ACTIVE"));
+
+        mockMvc.perform(get("/api/reservations"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$[0].roomName").value("A101"))
+            .andExpect(jsonPath("$[0].status").value("ACTIVE"));
+    }
+
+    @Test
+    void scenario2_AC05_overlappingActiveBookingReturns409Conflict() throws Exception {
+        String firstBooking = """
+            {"roomName":"A101","studentId":"S1",
+             "start":"2026-12-18T10:00:00","end":"2026-12-18T11:00:00"}
+            """;
+        String overlappingBooking = """
+            {"roomName":"A101","studentId":"S2",
+             "start":"2026-12-18T10:30:00","end":"2026-12-18T11:30:00"}
+            """;
+
+        mockMvc.perform(post("/api/reservations")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(firstBooking))
+            .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/reservations")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(overlappingBooking))
+            .andExpect(status().isConflict());
+    }
+
+    @Test
+    void scenario6_AC03_bookingOutsideOperatingHoursReturns400BadRequest() throws Exception {
+        String sundayBooking = """
+            {"roomName":"A101","studentId":"S1",
+             "start":"2026-12-20T10:00:00","end":"2026-12-20T11:00:00"}
+            """;
+
+        mockMvc.perform(post("/api/reservations")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(sundayBooking))
+            .andExpect(status().isBadRequest());
     }
 }
