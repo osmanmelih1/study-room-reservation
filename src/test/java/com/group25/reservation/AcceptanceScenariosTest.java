@@ -1,5 +1,6 @@
 package com.group25.reservation;
 
+import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -47,6 +48,7 @@ class AcceptanceScenariosTest {
 
         mockMvc.perform(get("/api/reservations"))
             .andExpect(status().isOk())
+            .andExpect(jsonPath("$", hasSize(1)))
             .andExpect(jsonPath("$[0].roomName").value("A101"))
             .andExpect(jsonPath("$[0].status").value("ACTIVE"));
     }
@@ -71,6 +73,12 @@ class AcceptanceScenariosTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(overlappingBooking))
             .andExpect(status().isConflict());
+
+        mockMvc.perform(get("/api/reservations"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$", hasSize(1)))
+            .andExpect(jsonPath("$[0].studentId").value("S1"))
+            .andExpect(jsonPath("$[0].status").value("ACTIVE"));
     }
 
     @Test
@@ -84,5 +92,9 @@ class AcceptanceScenariosTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(sundayBooking))
             .andExpect(status().isBadRequest());
+
+        mockMvc.perform(get("/api/reservations"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$", hasSize(0)));
     }
 }
