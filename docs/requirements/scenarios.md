@@ -135,3 +135,10 @@
 | **A1: Save `ACTIVE` reservation (`201 Created`)** | | | | | X | X |
 | **A2: Reject with `IllegalArgumentException` (`400`)** | X | X | X | | | |
 | **A3: Reject with `ReservationConflictException` (`409`)** | | | | X | | |
+## Acceptance Test Traceability (SRR-48)
+
+| Scenario | Acceptance Criterion | Test Method | Expected Result |
+|---|---|---|---|
+| Scenario 1 | `AC-01` | `AcceptanceScenariosTest#scenario1_AC01_happyPathBookingReturns201AndAppearsInList` | `201 Created`, saved as `ACTIVE` in `GET /api/reservations` |
+| Scenario 2 | `AC-05` | `AcceptanceScenariosTest#scenario2_AC05_overlappingActiveBookingReturns409Conflict` | `409 Conflict`, original booking preserved |
+| Scenario 6 | `AC-03` | `AcceptanceScenariosTest#scenario6_AC03_bookingOutsideOperatingHoursReturns400BadRequest` | `400 Bad Request`, nothing persisted |
