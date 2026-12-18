@@ -20,6 +20,6 @@
 - **Verbal Feedback (TR / EN):** No verbal feedback recorded.
 
 ## Session Outcome
-- **Participant Acceptance Decision:** *Accepted with remarks* — stated by the participant (Zeynep Aydın); API-only gaps (`SR-09` query filters and `SR-15` duplicate cancellation `HTTP 409`) remain documented as not testable through the current web UI.
+- **Participant Acceptance Decision:** **Accepted** — stated by the participant (Zeynep Aydın); API-only gaps (`SR-09` query filters and `SR-15` duplicate cancellation `HTTP 409`) remain documented as not testable through the current web UI.
 - **UI Checks:** Booking validation, conflict/adjacent slots, student cancellation rules (`≥15 min`, ownership), and `ADMIN` override behaved as expected in the web UI.
 - **API-Only Gaps:** `SR-09` query filters and `SR-15` duplicate cancellation (`409`) are documented as not testable through the current web UI.
