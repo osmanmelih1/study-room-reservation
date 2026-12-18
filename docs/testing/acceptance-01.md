@@ -17,8 +17,9 @@
 | **AC-04c** | Admin override (`SR-12`) & duplicate cancel (`SR-15`) | **UI / Not tested in UI** | `ADMIN` cancellation of an active booking succeeded in UI. Repeat cancellation on a `CANCELLED` record (`SR-15`, `HTTP 409`) is **not testable in UI** because the Cancel button is replaced with `"—"` for `CANCELLED` rows; verified via API/automated tests only. | **PARTIAL** (`SR-12` PASS, `SR-15` Not tested in UI) |
 
 ## Participant Qualitative Feedback & Notes
-- *Note: Add Zeynep's direct feedback from the actual walkthrough here before merging (keep only observations actually expressed during the session).*
+- **Verbal Feedback (TR / EN):** No verbal feedback recorded.
 
 ## Session Outcome
+- **Participant Acceptance Decision:** *Accepted with remarks* — stated by the participant (Zeynep Aydın); API-only gaps (`SR-09` query filters and `SR-15` duplicate cancellation `HTTP 409`) remain documented as not testable through the current web UI.
 - **UI Checks:** Booking validation, conflict/adjacent slots, student cancellation rules (`≥15 min`, ownership), and `ADMIN` override behaved as expected in the web UI.
-- **API-Only Gaps:** `SR-09` query filters and `SR-15` duplicate cancellation (`409`) are intentionally documented as not testable through the current web UI.
+- **API-Only Gaps:** `SR-09` query filters and `SR-15` duplicate cancellation (`409`) are documented as not testable through the current web UI.
