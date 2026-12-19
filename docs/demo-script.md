@@ -1,4 +1,4 @@
-# Demo Script — Study Room and Laboratory Reservation System (SRR)
+﻿# Demo Script — Study Room and Laboratory Reservation System (SRR)
 
 - **Target Duration:** 15 minutes
 - **Rehearsal & Delivery:** 24 December 2026
@@ -32,3 +32,55 @@
 1. **Start Services (`docker compose up`)**
    ```bash
    docker compose up -d --build
+   ``` 
+   Confirm the containers start cleanly and verify service health before opening the UI.
+
+2. **UI Booking (Happy Path — `201 Created`)**
+   - Open the booking UI in the browser, select an available study room/lab, date, and valid time slot, and submit the reservation.
+   - Verify the reservation is created (`201 Created`) and appears in the active bookings list.
+
+3. **Overlap Conflict Check (`409 Conflict`)**
+   - Submit a second reservation request for the same room/lab over an overlapping time range.
+   - Verify the system rejects it with `409 Conflict` and that the booking count/state remains unchanged.
+
+4. **Cancellation Rules Check**
+   - Test cancellation behavior against the active cancellation rules (valid cancellation vs. disallowed/rule-violating cancellation) and verify the updated reservation status and availability.
+
+---
+
+## 4. Plan B (Fallback & Contingency)
+
+- **Live App / Local Port or Startup Issue:** Switch immediately to pre-captured test/API outputs and walk through the request/response flow directly from the codebase and automated tests.
+- **Network / Maven Central / HTTP `429` Rate Limit:** Do not wait on external downloads during the demo; rely on pre-cached local dependencies, pre-captured CI run logs, and recorded local test results.
+- **Database / State Issue:** Reset or re-run against a clean in-memory/test state (`jdbc:h2:mem:srr`) or deterministic automated tests.
+- **Time Overrun:** If discussion runs long before minute 10:30, keep secondary details brief and prioritize **valid booking (`201`) → conflict (`409`) → cancellation rules → latest test & CI evidence**.
+
+---
+
+## 5. Latest Test Results & CI Reference
+
+- **Date / Time:** `2026-12-19 22:59 +03:00`
+- **Command Run:** `.\mvnw.cmd -B test -DexcludedGroups=performance`
+- **Environment:** Java `25.0.5.1`, Spring Boot `v4.2.0`, H2 `2.5.252` (`jdbc:h2:mem:srr`)
+- **Result:** **`BUILD SUCCESS`** (`Total time: 21.589 s`)
+- **Summary:** **`Tests run: 50, Failures: 0, Errors: 0, Skipped: 0`**
+- **Coverage Report:** `jacoco:0.8.14:report` generated (`11` classes analyzed)
+- **CI Run Link:** `https://github.com/osmanmelih1/study-room-reservation/actions/runs/50534319776`
+
+### Test Breakdown by Class
+
+| Test Class | Tests Run | Failures | Errors | Skipped | Time Elapsed |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| `AcceptanceScenariosTest` | 3 | 0 | 0 | 0 | 11.08 s |
+| `AppTest` | 1 | 0 | 0 | 0 | 1.079 s |
+| `CancellationRulesTest` | 7 | 0 | 0 | 0 | 0.989 s |
+| `ConcurrentBookingTest` | 1 | 0 | 0 | 0 | 1.109 s |
+| `HealthEndpointTest` | 1 | 0 | 0 | 0 | 0.048 s |
+| `ReservationControllerTest` | 8 | 0 | 0 | 0 | 0.133 s |
+| `ReservationIntegrationTest` | 3 | 0 | 0 | 0 | 0.118 s |
+| `ReservationRepositoryTest` | 1 | 0 | 0 | 0 | 0.303 s |
+| `ReservationServiceTest` | 18 | 0 | 0 | 0 | 0.375 s |
+| `ReservationTest` | 3 | 0 | 0 | 0 | 0.007 s |
+| `RoomTest` | 3 | 0 | 0 | 0 | 0.006 s |
+| `WebBookingPageTest` | 1 | 0 | 0 | 0 | 0.059 s |
+| **Total** | **50** | **0** | **0** | **0** | — |
