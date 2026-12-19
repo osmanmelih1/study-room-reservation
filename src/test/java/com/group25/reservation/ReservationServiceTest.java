@@ -119,4 +119,99 @@ class ReservationServiceTest {
         assertEquals("A101", r.getRoomName());
         assertEquals(1, service.getAll().size());
     }
+
+    @Test
+    void acceptsExactly120MinutesDuration() {
+        LocalDateTime start = LocalDateTime.of(2026, 12, 15, 10, 0);
+        LocalDateTime end = LocalDateTime.of(2026, 12, 15, 12, 0);
+
+        ReservationService service = new ReservationService(repository);
+        Reservation saved = service.book("ROOM-1", "S101", start, end);
+
+        assertNotNull(saved);
+    }
+
+    @Test
+    void rejectsDurationExceeding120Minutes() {
+        LocalDateTime start = LocalDateTime.of(2026, 12, 15, 10, 0);
+        LocalDateTime end = LocalDateTime.of(2026, 12, 15, 12, 1);
+
+        ReservationService service = new ReservationService(repository);
+
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> service.book("ROOM-1", "S101", start, end)
+        );
+    }
+
+    @Test
+    void allowsAdjacentBackToBackBookingsInSameRoom() {
+        ReservationService service = new ReservationService(repository);
+        LocalDateTime firstStart = LocalDateTime.of(2026, 12, 10, 10, 0);
+        LocalDateTime boundary = LocalDateTime.of(2026, 12, 10, 12, 0);
+        LocalDateTime secondEnd = LocalDateTime.of(2026, 12, 10, 14, 0);
+
+        Reservation first = service.book("A101", "S1", firstStart, boundary);
+        Reservation second = service.book("A101", "S2", boundary, secondEnd);
+
+        assertNotNull(first.getId());
+        assertNotNull(second.getId());
+        assertEquals(2, service.getAll().size());
+    }
+
+    @Test
+    void rejectsReservationSpanningAcrossMidnightToNextDay() {
+        ReservationService service = new ReservationService(repository);
+        LocalDateTime crossDayStart = LocalDateTime.of(2026, 12, 10, 21, 0);
+        LocalDateTime crossDayEnd = LocalDateTime.of(2026, 12, 11, 1, 0);
+
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> service.book("A101", "S1", crossDayStart, crossDayEnd)
+        );
+        assertEquals(0, service.getAll().size());
+    }
+
+    @Test
+    void rejectsBookingEndingAtMidnightNextDay() {
+        ReservationService service = new ReservationService(repository);
+        LocalDateTime lateStart = LocalDateTime.of(2026, 12, 10, 22, 30);
+        LocalDateTime midnightNextDay = LocalDateTime.of(2026, 12, 11, 0, 0);
+
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> service.book("A101", "S1", lateStart, midnightNextDay)
+        );
+        assertEquals(0, service.getAll().size());
+    }
+
+    @Test
+    void allowsAdjacentPrecedingBookingInSameRoom() {
+        ReservationService service = new ReservationService(repository);
+        LocalDateTime laterStart = LocalDateTime.of(2026, 12, 10, 12, 0);
+        LocalDateTime laterEnd = LocalDateTime.of(2026, 12, 10, 14, 0);
+        LocalDateTime earlierStart = LocalDateTime.of(2026, 12, 10, 10, 0);
+
+        Reservation second = service.book("A101", "S1", laterStart, laterEnd);
+        Reservation first = service.book("A101", "S2", earlierStart, laterStart);
+
+        assertNotNull(second.getId());
+        assertNotNull(first.getId());
+        assertEquals(2, service.getAll().size());
+    }
+
+    @Test
+    void rejectsNullStartOrEndTime() {
+        ReservationService service = new ReservationService(repository);
+
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> service.book("A101", "S1", null, end)
+        );
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> service.book("A101", "S1", start, null)
+        );
+        assertEquals(0, service.getAll().size());
+    }
 }

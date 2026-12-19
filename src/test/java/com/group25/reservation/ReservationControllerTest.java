@@ -1,5 +1,6 @@
 package com.group25.reservation;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -75,5 +76,70 @@ class ReservationControllerTest {
                 .content(json))
             .andExpect(status().isBadRequest())
             .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.emptyString())));
+    }
+
+    @Test
+    void cancelsReservationViaDeleteAndShowsCancelledInGet() throws Exception {
+        Reservation saved = service.book("A101", "S1", start, end);
+
+        mockMvc.perform(delete("/api/reservations/{id}", saved.getId()).header("X-User-Role", "ADMIN"))
+            .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/reservations"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].id").value(saved.getId()))
+            .andExpect(jsonPath("$[0].status").value("CANCELLED"));
+    }
+
+    @Test
+    void returns404WhenCancellingNonExistentReservation() throws Exception {
+        mockMvc.perform(delete("/api/reservations/{id}", 99999L))
+            .andExpect(status().isNotFound())
+            .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.emptyString())));
+    }
+
+    @Test
+    void filtersReservationsByDateRoomAndStatus() throws Exception {
+        LocalDateTime dec17Start = LocalDateTime.of(2026, 12, 17, 10, 0);
+        LocalDateTime dec17End = LocalDateTime.of(2026, 12, 17, 11, 0);
+        LocalDateTime dec18Start = LocalDateTime.of(2026, 12, 18, 10, 0);
+        LocalDateTime dec18End = LocalDateTime.of(2026, 12, 18, 11, 0);
+
+        Reservation target = service.book("A101", "S1", dec17Start, dec17End);
+        Reservation cancelled = service.book("A101", "S2", dec17Start.plusHours(2), dec17End.plusHours(2));
+        service.cancel(cancelled.getId());
+        service.book("B202", "S3", dec17Start, dec17End);
+        service.book("A101", "S4", dec18Start, dec18End);
+
+        mockMvc.perform(get("/api/reservations").param("date", "2026-12-17"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(3));
+
+        mockMvc.perform(get("/api/reservations").param("room", "A101"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(3));
+
+        mockMvc.perform(get("/api/reservations").param("status", "CANCELLED"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].id").value(cancelled.getId()));
+
+        mockMvc.perform(get("/api/reservations")
+                .param("date", "2026-12-17")
+                .param("room", "A101")
+                .param("status", "ACTIVE"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].id").value(target.getId()));
+    }
+
+    @Test
+    void returns400WhenFilterStatusOrDateIsInvalid() throws Exception {
+        mockMvc.perform(get("/api/reservations").param("status", "UNKNOWN"))
+            .andExpect(status().isBadRequest());
+
+        mockMvc.perform(get("/api/reservations").param("date", "17-12-2026"))
+            .andExpect(status().isBadRequest());
     }
 }
