@@ -10,6 +10,7 @@
 | SRR-34 | Osman | e63de2d | 3c81c5d | 10 simultaneous bookings: expected 1 but was 10 |
 | SRR-39 | Hayrunisa | 03f84f8 | 0eb483a | DELETE /api/reservations/{id} returned 404 |
 | SRR-42 | Osman | 726506b | e32d5f5 | /actuator/health returned 404 |
+| SRR-58 | Hayrunisa | 4b725d7 | ae7dfd0 | Lab booking outside Mon-Fri 09:00-18:00 or on weekend allowed instead of returning 400 |
 
 ### SRR-52 (Cancellation Rules)
 | Step / Commit | Scope | Expected / Observed Result |

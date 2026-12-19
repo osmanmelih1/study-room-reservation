@@ -19,6 +19,8 @@ public class ReservationService {
     private static final LocalTime WEEKDAY_CLOSE = LocalTime.of(22, 0);
     private static final LocalTime SATURDAY_OPEN = LocalTime.of(9, 0);
     private static final LocalTime SATURDAY_CLOSE = LocalTime.of(18, 0);
+    private static final LocalTime LAB_WEEKDAY_OPEN = LocalTime.of(9, 0);
+    private static final LocalTime LAB_WEEKDAY_CLOSE = LocalTime.of(18, 0);
     private static final long MAX_DURATION_MINUTES = 120;
     private static final long MIN_STUDENT_CANCEL_NOTICE_MINUTES = 15;
 
@@ -41,7 +43,7 @@ public class ReservationService {
         ReentrantLock lock = roomLocks.computeIfAbsent(roomName, name -> new ReentrantLock());
         lock.lock();
         try {
-            validateOpeningHours(start, end);
+            validateOpeningHours(roomName, start, end);
             validateDuration(start, end);
 
             Reservation candidate = new Reservation(roomName, studentId, start, end);
@@ -68,7 +70,11 @@ public class ReservationService {
         }
     }
 
-    private void validateOpeningHours(LocalDateTime start, LocalDateTime end) {
+    private boolean isLabRoom(String roomName) {
+        return roomName != null && roomName.toUpperCase(Locale.ROOT).contains("LAB");
+    }
+
+    private void validateOpeningHours(String roomName, LocalDateTime start, LocalDateTime end) {
         if (start == null || end == null || !end.isAfter(start)) {
             throw new IllegalArgumentException("Invalid reservation time range");
         }
@@ -81,8 +87,13 @@ public class ReservationService {
             throw new IllegalArgumentException("Facility is closed on Sundays");
         }
 
-        LocalTime openTime = (day == DayOfWeek.SATURDAY) ? SATURDAY_OPEN : WEEKDAY_OPEN;
-        LocalTime closeTime = (day == DayOfWeek.SATURDAY) ? SATURDAY_CLOSE : WEEKDAY_CLOSE;
+        boolean isLab = isLabRoom(roomName);
+        if (isLab && day == DayOfWeek.SATURDAY) {
+            throw new IllegalArgumentException("Laboratories are closed on weekends");
+        }
+
+        LocalTime openTime = isLab ? LAB_WEEKDAY_OPEN : ((day == DayOfWeek.SATURDAY) ? SATURDAY_OPEN : WEEKDAY_OPEN);
+        LocalTime closeTime = isLab ? LAB_WEEKDAY_CLOSE : ((day == DayOfWeek.SATURDAY) ? SATURDAY_CLOSE : WEEKDAY_CLOSE);
 
         LocalTime startTime = start.toLocalTime();
         LocalTime endTime = end.toLocalTime();
