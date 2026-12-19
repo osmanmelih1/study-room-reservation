@@ -110,7 +110,7 @@ class ReservationIntegrationTest {
     void conflictingBookingReturns409AndCreatesNoNewRow() throws Exception {
         String initialBooking = """
             {"roomName":"LAB-01","studentId":"S301",
-             "start":"2026-12-12T09:00:00","end":"2026-12-12T11:00:00"}
+             "start":"2026-12-14T09:00:00","end":"2026-12-14T11:00:00"}
             """;
 
         mockMvc.perform(post("/api/reservations")
@@ -122,7 +122,7 @@ class ReservationIntegrationTest {
 
         String conflictingBooking = """
             {"roomName":"LAB-01","studentId":"S302",
-             "start":"2026-12-12T10:00:00","end":"2026-12-12T12:00:00"}
+             "start":"2026-12-14T10:00:00","end":"2026-12-14T12:00:00"}
             """;
 
         mockMvc.perform(post("/api/reservations")
