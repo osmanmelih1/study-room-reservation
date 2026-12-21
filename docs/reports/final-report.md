@@ -1,4 +1,3 @@
-$content = @'
 # Final Project Report — Study Room and Laboratory Reservation System
 
 - **Project:** Study Room and Laboratory Reservation System (Group 25, Kanban)
@@ -6,7 +5,7 @@ $content = @'
 - **Jira:** SRR-60 · **Repository:** https://github.com/osmanmelih1/study-room-reservation
 - **Project start:** 2026-12-01 · **Final report date:** 2026-12-21
 - **Target submission:** 2026-12-24 (course deadline: 2027-01-01 23:59)
-- **Baseline:** Updated from the Week 3 Integrated Progress Report (`docs/reports/progress-report.md`, `SRR-43`).
+- **Baseline:** Updated from the Week 3 Integrated Progress Report (`docs/reports/progress-report-week3.md`, `SRR-43`).
 
 This report summarizes the completed system, requirements, design, testing/TDD history, CI, NFRs, Kanban process, defects/risks, and team contributions, linking to the versioned artifacts in the repository instead of repeating them.
 
@@ -27,7 +26,7 @@ This report summarizes the completed system, requirements, design, testing/TDD h
 The real project start was 2026-12-01 (risk R-01). The plan was compressed and the MVP narrowed to the core booking workflow.
 
 - **Done:** all MVP system requirements **including SR-05** (laboratory opening hours, `SRR-58`, PR #56).
-- **Deferred:** SR-13 (resource ACTIVE/INACTIVE) is formally recorded as Deferred (`SRR-61`).
+- **Deferred:** SR-13 (resource ACTIVE/INACTIVE) is deferred — to be marked Deferred in SRS under `SRR-61`.
 - **Known limitation:** the recurring CI rate-limit defect DEF-02 has a retry mitigation (`SRR-37`).
 - **Target submission:** 2026-12-24, with 25–31 December as buffer before the course deadline (2027-01-01 23:59).
 
@@ -44,7 +43,7 @@ The real project start was 2026-12-01 (risk R-01). The plan was compressed and t
 | SRS v1.2 | 6 user, 15 system, 4 measurable non-functional requirements; status and verification traceability per requirement | `docs/requirements/srs.md` |
 | Scenarios and specifications | Acceptance criteria, 2 form-based specifications, 1 decision table, scenario-to-test traceability | `docs/requirements/scenarios.md` |
 | Requirements review | Independent review (REV-01), 4 issues, all decided | `docs/requirements/review-01.md` |
-| Client acceptance | Session with an external end-user (Zeynep) on 2026-12-18; UI checks passed, two API-only checks marked "not tested in UI"; decision: Accepted | `docs/testing/acceptance-01.md` |
+| Client acceptance | Session with an external end-user on 2026-12-18; UI checks passed, two API-only checks marked "not tested in UI"; decision: Accepted | `docs/testing/acceptance-01.md` |
 
 ### 3.2 Requirement changes
 
@@ -70,7 +69,7 @@ Full log: `docs/requirements/change-log.md`.
 | SR-09 list with date / room / status filters | Implemented | SRR-47 |
 | SR-10 cancel → CANCELLED | Implemented | SRR-27, SRR-39 |
 | SR-11, SR-12 cancel permissions | Implemented | SRR-52 |
-| SR-13 resource ACTIVE/INACTIVE | Deferred | Recorded in SRS (`SRR-61`) |
+| SR-13 resource ACTIVE/INACTIVE | Deferred | To be marked Deferred in SRS under SRR-61 |
 | SR-14 unknown id → 404 | Implemented | SRR-39 |
 | SR-15 repeat cancel → 409 | Implemented | SRR-52 |
 
@@ -113,7 +112,7 @@ Rules were added with a failing test committed before the implementation. Full t
 | SRR-39 | Hayrunisa | 03f84f8 | 0eb483a | DELETE /api/reservations/{id} returned 404 |
 | SRR-42 | Osman | 726506b | e32d5f5 | `/actuator/health` returned 404 |
 | SRR-47 | Hayrunisa | f07d2d1 | df31cef | GET ignored the date / room / status filters |
-| SRR-58 | Hayrunisa | (see `tdd-evidence.md`) | (see `tdd-evidence.md`) | Lab booking outside Mon–Fri 09:00–18:00 or on weekend allowed instead of returning 400 |
+| SRR-58 | Hayrunisa | <RED_HASH> | <GREEN_HASH> | Lab booking outside Mon–Fri 09:00–18:00 or on weekend allowed instead of returning 400 |
 
 **Refactor step:** `SRR-45` added boundary tests first (`5986e3d`) and extracted `validateDuration` / `ensureRoomAvailable` in a separate refactor commit (`866101d`).
 
@@ -126,7 +125,7 @@ Rules were added with a failing test committed before the implementation. Full t
 ## 7. Continuous integration
 
 - GitHub Actions job `build-and-test` on every push and pull request to `main`: `mvn -B verify -DexcludedGroups=performance`, non-blocking NFR-01 step, Docker image build (3 attempts), container smoke test.
-- `main` is protected: 1 approval, required `build-and-test` check, stale approvals dismissed (`process improvement #1`, 2026-12-06).
+- `main` is protected: 1 approval, required `build-and-test` check, stale approvals dismissed (process improvement #1, 2026-12-06).
 - Red builds and causes: DEF-02, HTTP 429 from Maven Central during `docker build`, mitigated by retry (`SRR-37`). History: GitHub → Actions tab.
 
 ## 8. Non-functional requirement checks
@@ -170,13 +169,11 @@ Rules were added with a failing test committed before the implementation. Full t
 
 > *Note: Team members should review/update their own 2–3 sentences during PR review if needed.*
 
-- **Osman Melih Karadağ:** Set up the project skeleton, CI pipeline and Kanban policies (SRR-4, SRR-5, SRR-6) and built the domain, service, persistence and REST API layers test-first in red/green pairs (SRR-14 to SRR-18), later adding the per-room lock against double bookings (SRR-34) and the health endpoint (SRR-42). Delivered the Docker setup, CI smoke test and versioned image (SRR-35, SRR-37, SRR-42), the first test deployment and recovery rehearsal (SRR-49), process and design documents (risk register, change log, architecture, ADRs, flow metrics v1–v3, progress report SRR-43), and coordinated the final v1.0.0 release package (SRR-55).
+- **Osman Melih Karadağ:** Set up the project skeleton, CI pipeline and Kanban policies (SRR-4, SRR-5, SRR-6) and built the domain, service, persistence and REST API layers test-first in red/green pairs (SRR-14 to SRR-18), later adding the per-room lock against double bookings (SRR-34) and the health endpoint (SRR-42). Delivered the Docker setup, CI smoke test and versioned image (SRR-35, SRR-37, SRR-42), the first test deployment and recovery rehearsal (SRR-49) and the process and design documents (risk register and change log SRR-28, architecture and two ADRs SRR-29/SRR-36, flow metrics v1–v3 SRR-30/SRR-38/SRR-51, progress report SRR-43). Coordinated the board and the review rotation and reviewed teammates' pull requests; used Claude as an assistant for drafting code, tests and documents, and reviewed, ran and committed every step myself.
 - **Hayrunisa Öztürk:** Authored the SRS (`docs/requirements/srs.md`, SRR-25), stakeholder/interview records (`SRR-7`, `SRR-8`), and customer feedback session (`SRR-41`), and coordinated the client acceptance session (`SRR-53`). Implemented business-hour validation (`SRR-23`), the `DELETE /api/reservations/{id}` endpoint (`SRR-39`), query filtering (`SRR-47`), boundary/refactor work (`SRR-45`), and SR-05 laboratory opening hours (`SRR-58`, PR #56) using TDD, plus the web booking UI (`SRR-20`). Authored this final report (`SRR-60`) and performed peer reviews across the team's PRs.
 - **Sema Nur Yağcı (Test Lead):** Authored the initial test strategy (`SRR-10`) and student elicitation survey (`SRR-9`). Implemented and verified the 120-minute maximum duration rule using TDD (`SRR-24`), configured JaCoCo coverage reporting (`SRR-32`, 95% line coverage on `ReservationService`), delivered acceptance tests (`SRR-48`), and prepared the demo script (`SRR-57`, `SRR-61`).
 - **İkranur Kara:** Organised the independent peer review of SRS v1.0 (`SRR-31`, `review-01.md`) and updated `srs.md` and `change-log.md` for `CR-3`. Implemented `@ExceptionHandler` HTTP 400 mapping (`SRR-33`), `NFR-01` / `NFR-03` verifications (`SRR-44`, `SRR-46`), `CR-3` cancellation rules (`SRR-52`), setup instructions (`SRR-54`), defect log (`SRR-40`), and the final evidence index (`SRR-56`, `SRR-59`).
 
 ## 13. Use of AI tools
 
-All members used AI assistants (Claude, Gemini) for drafting code, tests and documents. Entries follow the team format (`date | name | card | tool | what AI produced | what the member verified`) and are collected into `docs/process/ai-usage-log.md` with the final submission (`SRR-55`). This final report was drafted with Gemini from the repository's `progress-report.md` and Jira status, then verified and updated by Hayrunisa.
-'@
-[System.IO.File]::WriteAllText("docs\reports\final-report.md", $content, (New-Object System.Text.UTF8Encoding $false))
+All members used AI assistants (Claude, Gemini) for drafting code, tests and documents. Entries follow the team format (`date | name | card | tool | what AI produced | what the member verified`) and are collected into `docs/process/ai-usage-log.md` with the final submission (`SRR-55`). This final report was drafted with Gemini from `docs/reports/progress-report-week3.md` and Jira status, then verified and updated by Hayrunisa.
