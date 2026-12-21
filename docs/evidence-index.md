@@ -19,7 +19,7 @@ Target release: `v1.0.0` (`SRR-55` - pending, `pom.xml` currently `0.1.0`)
 ## Review Policy & Examples
 - **Branch protection & approvals:** Direct pushes to `main` are blocked; PRs require at least **1 approval** and green CI before merging via **merge commits** (no squash/rebase bypass).
 - **Active rotation (`21-27 Dec`):** Osman <-> Ikranur, Hayrunisa <-> Sema. Reviewers must open the target file under **Files changed** before approval.
-- **Process improvement no. 5:** Captured in [process/flow-metrics.md](process/flow-metrics.md) and PR #51 (`SRR-51`), tightening checklist verification and evidence traceability.
+- **Process improvement no. 5:** Captured in [process/flow-metrics.md](process/flow-metrics.md), [kanban-policies.md](kanban-policies.md), and PR #51 (`SRR-51`), tightening checklist verification and evidence traceability.
 - **Changes-requested examples:** PR #27, PR #49 (`SRR-52`), and PR #52 (`SRR-53`) each went through explicit `Request changes` cycles before resolution and merge.
 
 ## RED / GREEN TDD Examples
