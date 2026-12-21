@@ -23,6 +23,6 @@ Target release: `v1.0.0` (`SRR-55` - pending, `pom.xml` currently `0.1.0`)
 - **Changes-requested examples:** PR #27, PR #49 (`SRR-52`), and PR #52 (`SRR-53`) each went through explicit `Request changes` cycles before resolution and merge.
 
 ## RED / GREEN TDD Examples
-- **Lab hours rule (`SRR-58` / PR #56):** RED commit failed weekend lab bookings; GREEN commit in [ReservationService.java](../src/main/java/com/group25/reservation/ReservationService.java) + [LabHoursTest.java](../src/test/java/com/group25/reservation/LabHoursTest.java) restored all tests to green.
-- **Cancellation rules (`SRR-52` / PR #49):** RED test failed invalid/late cancellation cases; GREEN implementation in [CancellationRulesTest.java](../src/test/java/com/group25/reservation/CancellationRulesTest.java) passed.
-- **Acceptance scenarios (`SRR-48` / PR #50):** RED scenarios failed missing `AC-01`/`AC-03`/`AC-05` assertions; GREEN MockMvc flow in [AcceptanceScenariosTest.java](../src/test/java/com/group25/reservation/AcceptanceScenariosTest.java) passed.
+- **SRR-34 (`c3f0209 / PR #25 dc42ae1`):** RED -> GREEN TDD cycle documented in [testing/tdd-evidence.md](testing/tdd-evidence.md).
+- **SRR-47 (`RED f07d2d1 -> GREEN df31cef`):** RED -> GREEN TDD cycle documented in [testing/tdd-evidence.md](testing/tdd-evidence.md).
+- **Lab hours rule (`SRR-58` / PR #56, `RED 4b725d7 -> GREEN ae7dfd0`):** RED test failed weekend lab bookings; GREEN commit in [ReservationService.java](../src/main/java/com/group25/reservation/ReservationService.java) + [LabHoursTest.java](../src/test/java/com/group25/reservation/LabHoursTest.java) restored all tests to green.
