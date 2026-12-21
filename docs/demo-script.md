@@ -22,7 +22,7 @@
 
 - **Osman:** Introduces the project, repository/release status (`v1.0.0`), architecture highlights, and CI/CD overview.
 - **İkranur:** Demonstrates core reservation/domain workflows and rubric evidence traceability (`evidence-index.md`).
-- **Hayrunisa:** Demonstrates cancellation/validation rules, `SR-05` lab-hour status (`Implemented` via `SRR-58` / PR #56), and notes `SR-13` (`ACTIVE`/`INACTIVE` resource state) is *Deferred* for MVP.
+- **Hayrunisa:** Demonstrates cancellation/validation rules, `SR-05` lab-hour status (`Implemented` via `SRR-58` / PR #56), and notes `SR-13` (`ACTIVE`/`INACTIVE` resource state) is *Deferred* for MVP (not needed for MVP and no admin UI).
 - **Sema:** Demonstrates acceptance scenario execution (`AcceptanceScenariosTest` / `scenarios.md`), verifies API/database state after rejected or conflicting requests, and presents the latest test results (`54/54`) and defect log (`DEF-02`).
 
 ---
