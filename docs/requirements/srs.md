@@ -10,7 +10,7 @@
 
 ## Version History
 
-The system shall allow an Administrator to update a resource's operational status between `ACTIVE` and `INACTIVE`, and shall reject any new reservation request for an `INACTIVE` resource with HTTP `409 Conflict`. | System / Functional | Interview-01 (Q9, Q12); RC-04 | Blocks bookings during maintenance or scheduled laboratory lectures. | Medium | SR-01 | **Deferred** | 1.2 | Deferred for MVP (not needed for MVP and no admin UI); `Room.active` field exists (`RoomTest`) |
+| Version | Date | Author(s) | Summary of Changes |
 | :--- | :--- | :--- | :--- |
 | **1.0** | 2026-12-08 | Hayrunisa Öztürk | Initial SRS baseline added to repository (`SRR-25`, PR #23), derived from `Interview-01` (`SRR-8`), `Survey-01` (`SRR-9`), and `change-log.md` (`CR-1`, `CR-2`). |
 | **1.1** | 2026-12-12 | İkranur Kara (`SRR-31`) | Applied `SRR-31` peer inspection fixes (`review-01.md`, PR #35) and `CR-3` alignment (`HTTP 400` mapping via `@ExceptionHandler`, simulated auth headers `A-03`). |
