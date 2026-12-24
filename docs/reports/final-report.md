@@ -4,7 +4,7 @@
 - **Team:** Osman Melih Karadağ, Hayrunisa Öztürk, Sema Nur Yağcı, İkranur Kara
 - **Jira:** SRR-60 · **Repository:** https://github.com/osmanmelih1/study-room-reservation
 - **Project start:** 2026-12-01 · **Final report date:** 2026-12-21
-- **Target submission:** 2026-12-24 (course deadline: 2027-01-01 23:59)
+- **Target submission:** 2026-12-28 (originally 2026-12-24; course deadline: 2027-01-01 23:59)
 - **Baseline:** Updated from the Week 3 Integrated Progress Report (`docs/reports/progress-report-week3.md`, `SRR-43`).
 
 This report summarizes the completed system, requirements, design, testing/TDD history, CI, NFRs, Kanban process, defects/risks, and team contributions, linking to the versioned artifacts in the repository instead of repeating them.
@@ -19,7 +19,7 @@ This report summarizes the completed system, requirements, design, testing/TDD h
 | Measurable NFR checks | Done: NFR-01 to NFR-04 checked (NFR-01 with a machine-dependency caveat) | §8 |
 | Requirement changes (CR-2, CR-3) & SR-05 | Done | §3.2, §3.3 |
 | Demo script & acceptance session | Done (`SRR-53` accepted; `SRR-57` / `SRR-61` demo script) | §3.1, §11 |
-| Final delivery package (`SRR-55`, `SRR-59`, `SRR-60`, `SRR-61`) | In progress (21–23 Dec) | §11 |
+| Final delivery package (`SRR-55`, `SRR-59`, `SRR-60`, `SRR-61`) | Done: SRR-59/60/61 merged; SRR-55 = PR #60 + tag v1.0.0 (25 Dec) | §11 |
 
 ## 2. Feasibility update
 
@@ -28,7 +28,7 @@ The real project start was 2026-12-01 (risk R-01). The plan was compressed and t
 - **Done:** all MVP system requirements **including SR-05** (laboratory opening hours, `SRR-58`, PR #56).
 - **Deferred:** SR-13 (resource ACTIVE/INACTIVE) is deferred — to be marked Deferred in SRS under `SRR-61`.
 - **Known limitation:** the recurring CI rate-limit defect DEF-02 has a retry mitigation (`SRR-37`).
-- **Target submission:** 2026-12-24, with 25–31 December as buffer before the course deadline (2027-01-01 23:59).
+- **Target submission:** 2026-12-28 (planned 2026-12-24; the final package took until 25 December), with the remaining days as buffer before the course deadline (2027-01-01 23:59).
 
 ## 3. Requirements
 
