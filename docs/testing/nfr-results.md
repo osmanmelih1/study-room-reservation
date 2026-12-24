@@ -43,12 +43,13 @@
 
 ## 4. Cross-Environment Runs & Variability Note
 
-Additional verification runs on commit `0ec279c` showed that $p_{95}$ latency depends on host CPU capacity and JVM runtime:
+Additional verification runs (on commit `0ec279c` unless noted) showed that $p_{95}$ latency depends on host CPU capacity and JVM runtime:
 
 | Run / Environment | Hardware & OS | Java Version | Measured $p_{95}$ | Outcome ($\le 300\text{ ms}$) |
 | :--- | :--- | :--- | :--- | :--- |
 | **Developer Workstation** | Windows 11 (20 logical threads) | Java `25.0.5.1` | `209 ms` | Pass |
 | **GitHub Actions CI Runner** | `ubuntu-latest` (GitHub-hosted runner) | Temurin Java `25` | $\le 300\text{ ms}$ | Pass |
+| **İkranur's Laptop (2026-12-25, `SRR-55` release branch)** | Windows (20 logical threads) | Java `25.0.5.1` | `632 ms` | Exceeded |
 | **4-Core Linux Machine (Run 1–4)** | 4-core Linux host | Java `21` | `377 ms`, `406 ms`, `178 ms`, `335 ms` | 1/4 Pass, 3/4 Exceeded |
 
 **Variability & Architectural Observation:**

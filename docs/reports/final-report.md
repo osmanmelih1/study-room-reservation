@@ -158,10 +158,10 @@ Rules were added with a failing test committed before the implementation. Full t
 | SRR-56 | Evidence index draft | İkranur / Osman | Done |
 | SRR-57 | Demo script (`docs/demo-script.md`) | Sema / Hayrunisa | Done |
 | SRR-58 | SR-05 laboratory opening hours (TDD, PR #56) | Hayrunisa / Sema | Done (54/54 tests) |
-| SRR-59 | Final evidence index (PR #57) | İkranur / Osman | In Review |
-| SRR-60 | Final report (`docs/reports/final-report.md`) | Hayrunisa / Sema | In Review |
-| SRR-61 | Demo script final values + 54 tests + SR-13 Deferred | Sema / Hayrunisa | Ready / In Progress |
-| SRR-55 | `ai-usage-log.md`, `pom` 1.0.0, `v1.0.0` tag/release | Osman | Planned (2026-12-23) |
+| SRR-59 | Final evidence index (PR #57) | İkranur / Osman | Done (PR #57) |
+| SRR-60 | Final report (`docs/reports/final-report.md`) | Hayrunisa / Sema | Done (PR #58) |
+| SRR-61 | Demo script final values + 54 tests + SR-13 Deferred | Sema / Hayrunisa | Done (PR #59) |
+| SRR-55 | `ai-usage-log.md`, `pom` 1.0.0, `v1.0.0` tag/release | Osman | This PR (#60), tag v1.0.0 after merge |
 
 **Demo rehearsal & submission:** 2026-12-24 (course deadline: 2027-01-01 23:59).
 
