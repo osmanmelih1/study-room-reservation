@@ -11,7 +11,7 @@
   </parent>
   <groupId>com.group25</groupId>
   <artifactId>study-room-reservation</artifactId>
-  <version>0.1.0</version>
+  <version>1.0.0</version>
 
   <properties>
     <java.version>25</java.version>
