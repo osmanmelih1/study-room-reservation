@@ -37,7 +37,7 @@ Review policy
 
 Every PR needs one approving review from a teammate who is not the author. The author merges with "Create a merge commit" after approval and green CI, then moves the card to Done.
 
-Review rotation changes every week (Monday). Week of 2026-12-14 to 2026-12-20 (agreed in the team chat on 2026-12-13): Osman -> Hayrunisa, Hayrunisa -> Osman, İkranur -> Sema Nur, Sema Nur -> İkranur (author -> reviewer; pairs that had not reviewed each other yet). Previous rotations: 2026-12-07 to 2026-12-13: Osman -> Sema Nur -> Hayrunisa -> İkranur -> Osman; 2026-12-01 to 2026-12-06: Osman -> İkranur -> Hayrunisa -> Sema Nur -> Osman.
+Review rotation changes every week (Monday). Week of 2026-12-21 to 2026-12-27: Osman <-> İkranur, Hayrunisa <-> Sema Nur. Previous rotations: 2026-12-14 to 2026-12-20 (agreed in the team chat on 2026-12-13): Osman -> Hayrunisa, Hayrunisa -> Osman, İkranur -> Sema Nur, Sema Nur -> İkranur (author -> reviewer; pairs that had not reviewed each other yet); 2026-12-07 to 2026-12-13: Osman -> Sema Nur -> Hayrunisa -> İkranur -> Osman; 2026-12-01 to 2026-12-06: Osman -> İkranur -> Hayrunisa -> Sema Nur -> Osman.
 
 If the rotation reviewer already has 2 open reviews, the review goes to the next person in the rotation.
 
