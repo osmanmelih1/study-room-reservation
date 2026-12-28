@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-25
 - **Author:** Sema Nur Yağcı
-- **Target rule:** SR-04 / Maximum 120-minute reservation duration (`ReservationService.java`, line 24)
+- **Target rule:** SR-07 / Maximum 120-minute reservation duration (`ReservationService.java`, line 24)
 - **Command used:** `.\mvnw.cmd -B test -DexcludedGroups=performance`
 
 ## 1. Fault Injected (Temporary, NOT Committed)
