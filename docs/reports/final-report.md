@@ -4,7 +4,7 @@
 - **Team:** Osman Melih Karadağ, Hayrunisa Öztürk, Sema Nur Yağcı, İkranur Kara
 - **Jira:** SRR-60 · **Repository:** https://github.com/osmanmelih1/study-room-reservation
 - **Project start:** 2026-12-01 · **Final report date:** 2026-12-21
-- **Target submission:** 2026-12-28 (originally 2026-12-24; course deadline: 2027-01-01 23:59)
+- **Target submission:** 2026-12-29 (originally 2026-12-24, then 2026-12-28; course deadline: 2027-01-01 23:59)
 - **Baseline:** Updated from the Week 3 Integrated Progress Report (`docs/reports/progress-report-week3.md`, `SRR-43`).
 
 This report summarizes the completed system, requirements, design, testing/TDD history, CI, NFRs, Kanban process, defects/risks, and team contributions, linking to the versioned artifacts in the repository instead of repeating them.
@@ -28,7 +28,7 @@ The real project start was 2026-12-01 (risk R-01). The plan was compressed and t
 - **Done:** all MVP system requirements **including SR-05** (laboratory opening hours, `SRR-58`, PR #56).
 - **Deferred:** SR-13 (resource ACTIVE/INACTIVE) is deferred — to be marked Deferred in SRS under `SRR-61`.
 - **Known limitation:** the recurring CI rate-limit defect DEF-02 has a retry mitigation (`SRR-37`).
-- **Target submission:** 2026-12-28 (planned 2026-12-24; the final package took until 25 December), with the remaining days as buffer before the course deadline (2027-01-01 23:59).
+- **Target submission:** 2026-12-29 (originally 2026-12-24, then 2026-12-28; the final package took until 25 December), with the remaining days as buffer before the course deadline (2027-01-01 23:59).
 
 ## 3. Requirements
 
@@ -135,7 +135,7 @@ Rules were added with a failing test committed before the implementation. Full t
 | NFR-01 performance | p95 ≤ 300 ms, 50 concurrent requests | p95 209 ms on developer laptop (`0ec279c`); machine-dependent in cloud container, runs in non-blocking CI step (`docs/testing/nfr-results.md`, `SRR-44`) |
 | NFR-02 no double booking | 0 overlapping ACTIVE records under 10 simultaneous requests | Verified by `ConcurrentBookingTest` (`SRR-34`) |
 | NFR-03 durable state | 100 % of committed changes readable | Verified by repository/integration tests (`SRR-17`, `SRR-46`). Limit: H2 is in-memory (`ADR-001`) |
-| NFR-04 CI + 80 % coverage | 100 % pass, ≥ 80 % line coverage on `ReservationService` | CI green on every merge; `ReservationService` 95 % line coverage measured on 2026-12-14 (`docs/testing/coverage.md`, `SRR-32`) |
+| NFR-04 CI + 80 % coverage | 100 % pass, ≥ 80 % line coverage on `ReservationService` | CI green on every merge; `ReservationService` 95% line coverage measured on 2026-12-14; 99% (74/75) on v1.0.0, 2026-12-25 (`docs/testing/coverage.md`, `SRR-32`, `SRR-64`) |
 
 ## 9. Process (Kanban)
 
@@ -163,7 +163,7 @@ Rules were added with a failing test committed before the implementation. Full t
 | SRR-61 | Demo script final values + 54 tests + SR-13 Deferred | Sema / Hayrunisa | Done (PR #59) |
 | SRR-55 | `ai-usage-log.md`, `pom` 1.0.0, `v1.0.0` tag/release | İkranur / Osman | This PR (#60), tag v1.0.0 after merge |
 
-**Demo rehearsal & submission:** 2026-12-28 (course deadline: 2027-01-01 23:59).
+**Demo rehearsal & submission:** 2026-12-29 (originally 2026-12-24, then 2026-12-28; course deadline: 2027-01-01 23:59).
 
 ## 12. Individual contributions
 

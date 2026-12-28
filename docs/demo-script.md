@@ -43,6 +43,8 @@
    - Submit a second reservation for `Room A101` on `2026-12-29` from `10:30` to `11:30` (overlaps the first one).
    - Verify the system rejects it with `409 Conflict` and that the booking count/state remains unchanged.
 
+   > **Note:** During a live demo, replace the example date with the next weekday (at least one day ahead) so the 15-minute cancellation rule and opening hours still apply.
+
 4. **Cancellation Rules Check**
    - Test cancellation behavior against the active cancellation rules (valid cancellation vs. disallowed/rule-violating cancellation) and verify the updated reservation status and availability.
 

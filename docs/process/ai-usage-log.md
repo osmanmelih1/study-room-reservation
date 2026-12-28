@@ -1,6 +1,6 @@
 # AI Usage Log — Study Room Reservation (Group 25)
 
-All four members used AI assistants during the project. Osman used **Claude** (Anthropic); Hayrunisa, Sema Nur and İkranur used **Gemini** (Google), sometimes inside VS Code; İkranur also used Claude for the release (SRR-55). This log is required by the project brief: every entry records what the AI produced and what the member changed or verified. Pull request descriptions also carry the line `AI assistance: ...`.
+All four members used AI assistants during the project. Osman used **Claude** (Anthropic); Hayrunisa, Sema Nur and İkranur used **Gemini** (Google), sometimes inside VS Code; İkranur also used Claude for the release and final evidence (SRR-55, SRR-64). Hayrunisa also used Claude for the setup attempt report (SRR-63). This log is required by the project brief: every entry records what the AI produced and what the member changed or verified. Pull request descriptions also carry the line `AI assistance: ...`.
 
 **How this log was built.** Each member sent their own entries to the team chat when they finished a task; Osman collected them and they are copied here as sent (wording unchanged, only formatted into the table). Where a member later corrected an entry, only the corrected version is shown and this is marked. Entries for Osman were written by Osman with Claude at the end of each working session. Dates are the real working dates; nothing was back-dated.
 
@@ -33,10 +33,11 @@ All four members used AI assistants during the project. Osman used **Claude** (A
 | 2026-12-21/22 | Reviews #57/#58/#59 | Checked the PR diffs (links, hashes, encoding, truncation) and drafted review comments and team messages. | Posted the reviews himself. |
 | 2026-12-23 | SRR-61 | Rebuilt demo-script.md and the SR-13 line from main (fixing the encoding damage of 21393e0) and filled section 5 from Osman's own test run. | Ran the test suite (54/54), reviewed and committed e9b1ad6. |
 | 2026-12-25 | SRR-55 | Drafted this ai-usage-log.md from the entries collected in the team chat. | Checked it against the chat entries before sharing it. |
+| 2026-12-25/29 | SRR-62, SRR-63, SRR-64 | Claude drafted the SRR-62/63/64 card texts, reproduced the SRR-62 fault injection (120→180, only rejectsDurationExceeding120Minutes fails), checked PRs #61/#62 and drafted the team messages and Jira access steps. | Created the cards, added the instructors to the Jira space and posted the messages himself. |
 
 Throughout the project Claude also read Jira (read-only connector) and the public repository to check progress; every Jira and GitHub action was done by Osman.
 
-## Hayrunisa Öztürk (Gemini)
+## Hayrunisa Öztürk (Gemini; Claude for SRR-63)
 
 | Date | Card / scope | What Gemini did | What Hayrunisa changed / verified |
 |---|---|---|---|
@@ -56,6 +57,7 @@ Throughout the project Claude also read Jira (read-only connector) and the publi
 | 2026-12-18 | SRR-53 (revision) | Updated acceptance session no. 1 report formatting, aligned requirements (`SR-15`), and updated PR description to reflect UI vs API-only checks. | Reviewed all checks and participant notes before committing. |
 | 2026-12-19 | SRR-58 | Helped write the LabHoursTest TDD scenarios, the SR-05 lab-hours validation in ReservationService, the srs.md and tdd-evidence.md updates and the ReservationIntegrationTest date fix. | Ran the full test suite locally (54/54) and verified all changes before pushing. *(English wording of her Turkish entry, confirmed by Hayrunisa on 2026-12-25)* |
 | 2026-12-21 | SRR-60 | Drafted docs/reports/final-report.md from the week-3 progress report, including draft §12 contribution texts. | Checked test counts, links, SR-05/SR-13 statuses and §12 content, fixed review findings and committed. |
+| 2026-12-29 | SRR-63 | Gemini drafted the first version; Claude listed the setup commands and wrote the final setup-attempt.md from Hayrunisa's real outputs. | Ran every command on her own machine and checked the report before committing. |
 
 ## Sema Nur Yağcı (Gemini / VS Code)
 
@@ -70,8 +72,9 @@ Throughout the project Claude also read Jira (read-only connector) and the publi
 | 2026-12-18 | DEF-02 (no card) | Updated DEF-02 status to "Mitigated (retry), recurred; permanent fix deferred" and recorded 2026-12-15 (PR #47 CI run) and 2026-12-17 (main CI run #134, 6c573ed) Maven 429 recurrences (both passed after manual re-run) in docs/testing/defect-log.md. | Verified non-performance test suite, merged approved PR #53 into main, and cleaned up merged branches. *(corrected entry)* |
 | 2026-12-19 | SRR-57 | Drafted docs/demo-script.md (15-minute flow, roles, step-by-step commands, Plan B, 50/50 test summary). | Reviewed the whole file line by line after the truncated commit bc8915c, restored the full script in 82b5474 and verified it in PR #55. |
 | 2026-12-21/22 | SRR-61 | Suggested updated demo-script.md values (54 tests, localhost:8080, example slots, SR-13 Deferred) and the SR-13 Deferred status in srs.md. | Pushed several revisions to PR #59; the early ones truncated demo-script.md/srs.md and the last one damaged the file encoding, so Osman rebuilt the file in e9b1ad6 with his own test run; her SR-13 Deferred change in srs.md was kept. *(wording proposed by Osman, confirmed by Sema Nur on 2026-12-25)* |
+| 2026-12-25/28 | SRR-62 | Gemini helped prepare the PowerShell commands, `docs/demo-script.md` date update (`2026-12-24` -> `2026-12-29`), and `docs/testing/fault-injection.md` report structure for the 120-minute duration rule. | Temporarily set `MAX_DURATION_MINUTES` to `180` in `ReservationService.java`, ran `.\mvnw.cmd -B test -DexcludedGroups=performance` to capture the real RED failure (`ReservationServiceTest.rejectsDurationExceeding120Minutes`, 54 runs / 1 failure), reverted the temporary change via `git checkout` with no production code changes left, verified 54/54 tests passed (GREEN), and corrected the requirement ID from `SR-04` to `SR-07`. |
 
-## İkranur Kara (Gemini / VS Code; Claude for SRR-55)
+## İkranur Kara (Gemini / VS Code; Claude for SRR-55 and SRR-64)
 
 | Date | Card / scope | What Gemini did (Claude where stated) | What İkranur changed / verified |
 |---|---|---|---|
@@ -90,6 +93,7 @@ Throughout the project Claude also read Jira (read-only connector) and the publi
 | 2026-12-19 | SRR-56 | Drafted the evidence-index.md table and links, helped remove the BOM and suggested the revision commands for PR #54. | Checked every file path against the repository, corrected the PR/Jira mappings (PR #52 = SRR-53, PR #53 = DEF-02) and verified on GitHub that no link returns 404. |
 | 2026-12-21 | SRR-59 | Drafted/updated evidence-index.md sections, deduplicated table rows, and prepared revision commands for PR #57. | Verified repository paths and links in GitHub branch view, noted SRR-60 dependency for final-report.md, and confirmed SRR-34/47/58 hashes and SRR-42 / PR #37 mapping. |
 | 2026-12-25 | SRR-55 (release) | Claude set the pom.xml version to 1.0.0, updated evidence-index.md (date, release line, SRR-60 status, AI usage log link), added this log to docs/process/ and gave the commit, PR, tag and release steps; after the PR #60 review it updated kanban-policies.md, final-report.md §11, nfr-results.md and the SRR-58 note in this log. | Ran the non-performance test suite locally (54/54, BUILD SUCCESS); the separate NFR-01 performance test exceeded 300 ms on her laptop (p95 632 ms). |
+| 2026-12-25/29 | SRR-64 | Claude added the v1.0.0 release, Jira board, fault-injection and setup-attempt links to evidence-index.md, wrote the v1.0.0 measurement in coverage.md from the JaCoCo report, updated the NFR-04 lines in final-report.md and srs.md, the submission date in final-report.md and the live-demo date note in demo-script.md, and added the SRR-62/63/64 rows to this log. | Ran the clean coverage build locally on v1.0.0 (54/54, BUILD SUCCESS; ReservationService 74/75 lines). |
 
 ## Known gaps
 
