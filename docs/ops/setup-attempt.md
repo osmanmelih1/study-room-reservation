@@ -1,11 +1,11 @@
 # Independent Setup Attempt — SRR-63
 
-- **Date:** 2026-12-25
+- **Date:** 2026-12-25 (re-verified on 2026-12-27)
 - **Tester:** Hayrunisa Öztürk (independent setup check — did not set up Docker originally)
 - **Target version:** `v1.0.0` (tag on commit `ba696e8`, merge of PR #60)
 - **Machine / Environment:** Windows (PowerShell), Java 25.0.1, Docker not installed
 - **Guides followed:** `README.md`, `docs/setup.md`
-- **Total duration:** ~10 minutes (03:05–03:15)
+- **Total duration:** ~10 minutes
 
 ## Steps Executed
 
