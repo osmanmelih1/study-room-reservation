@@ -36,11 +36,11 @@
    Confirm the containers start cleanly and verify service health (`http://localhost:8080/actuator/health` returns `UP`) before opening the UI at `http://localhost:8080`.
 
 2. **UI Booking (Happy Path — `201 Created`)**
-   - Open the booking UI in the browser, select `Room A101 (Study Room)`, date `2026-12-24`, time `10:00`–`11:00`, and submit the reservation.
+   - Open the booking UI in the browser, select `Room A101 (Study Room)`, date `2026-12-29`, time `10:00`–`11:00`, and submit the reservation.
    - Verify the reservation is created (`201 Created`) and appears in the active bookings list.
 
 3. **Overlap Conflict Check (`409 Conflict`)**
-   - Submit a second reservation for `Room A101` on `2026-12-24` from `10:30` to `11:30` (overlaps the first one).
+   - Submit a second reservation for `Room A101` on `2026-12-29` from `10:30` to `11:30` (overlaps the first one).
    - Verify the system rejects it with `409 Conflict` and that the booking count/state remains unchanged.
 
 4. **Cancellation Rules Check**
