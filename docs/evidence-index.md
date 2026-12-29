@@ -1,6 +1,6 @@
 # Evidence Index - Study Room Reservation (Group 25)
 
-Last updated: 2026-12-25
+Last updated: 2026-12-29
 Repository: https://github.com/osmanmelih1/study-room-reservation
 Release: [v1.0.0](https://github.com/osmanmelih1/study-room-reservation/releases/tag/v1.0.0), tag on commit `ba696e8` (merge of PR #60, `SRR-55`)
 Jira board: https://osmanmelihkaradag.atlassian.net/jira/software/projects/SRR/boards/2
