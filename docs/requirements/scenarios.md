@@ -117,7 +117,7 @@
 | **Inputs** | `id` (`Long` — reservation identifier) |
 | **Preconditions** | A reservation record with primary key `id` exists in `ReservationRepository`. |
 | **Processing & Rules** | 1. Look up reservation via `repository.findById(id)`.<br>2. If absent, throw `ReservationNotFoundException`.<br>3. Invoke `reservation.cancel()` to set status to `ReservationStatus.CANCELLED` without deleting the row.<br>4. Persist updated entity via `repository.save(reservation)`. |
-| **Outputs** | Updated `Reservation` entity with status `CANCELLED` / HTTP `200 OK`. |
+| **Outputs** | Updated `Reservation` entity with status `CANCELLED` / HTTP `204 No Content`. |
 | **Exceptions** | `ReservationNotFoundException` (HTTP `404`) when no reservation matches `id`. |
 
 ---
